@@ -46,3 +46,128 @@
         inset 0 -6px 10px rgba(120,70,10,.35),
         inset 0 6px 10px rgba(255,245,200,.6);
       display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 58px;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      transition: transform 0.07s ease, filter 0.15s ease;
+    }
+    .coin:active { transform: scale(.9); filter: brightness(1.12); }
+    .coin.shake { animation: shake .4s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-3deg); }
+      40% { transform: translateX(7px) rotate(3deg); }
+      60% { transform: translateX(-4px) rotate(-2deg); }
+      80% { transform: translateX(4px) rotate(2deg); }
+    }
+    .hint { color: var(--tg-theme-hint-color, #888); font-size: 14px; }
+    button#reset {
+      margin-top: 4px;
+      padding: 11px 24px;
+      border: none;
+      border-radius: 11px;
+      background-color: var(--tg-theme-button-color, #2481cc);
+      color: var(--tg-theme-button-text-color, #fff);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button#reset:active { transform: scale(.95); }
+    .spark {
+      position: absolute;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #fff6d6, #e0ae3c);
+      pointer-events: none;
+      animation: rise 600ms ease-out forwards;
+    }
+    @keyframes rise {
+      to { opacity: 0; transform: translateY(-70px) scale(1.6) rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="score"><small>монеты </small><span id="score">0</span></div>
+  <div class="coin-wrap">
+    <div class="coin" id="coin">🪙</div>
+  </div>
+  <div class="hint">Жми на монетку — искры летят</div>
+  <button id="reset">Сбросить</button>
+
+  <script>
+    (function () {
+      var WebApp = window.Telegram && window.Telegram.WebApp;
+      if (WebApp) { WebApp.ready(); WebApp.expand(); }
+
+      var scoreEl = document.getElementById('score');
+      var coin = document.getElementById('coin');
+      var wrap = coin.parentElement;
+      var reset = document.getElementById('reset');
+
+      var score = 0;
+      var best = 0;
+
+      // плавный счёт: не прыгает, а доезжает
+      var shown = 0;
+      function setScore(n) {
+        score = n;
+        if (n > best) {
+          best = n;
+          coin.classList.remove('shake');
+          void coin.offsetWidth; // перезапуск анимации
+          coin.classList.add('shake');
+        }
+        if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('light');
+        scoreEl.classList.remove('flash');
+        void scoreEl.offsetWidth;
+        scoreEl.classList.add('flash');
+        animateTo(n);
+        spawnSparks();
+      }
+
+      function animateTo(target) {
+        clearInterval(animateTo.t);
+        var from = shown, steps = 8, i = 0;
+        var step = (target - from) / steps;
+        animateTo.t = setInterval(function () {
+          shown = Math.round(from + step * i);
+          scoreEl.lastChild.textContent = shown;
+          if (++i >= steps) { shown = target; scoreEl.lastChild.textContent = target; clearInterval(animateTo.t); }
+        }, 25);
+      }
+
+      // 6 искр из центра монетки в случайные стороны
+      function spawnSparks() {
+        for (var i = 0; i < 6; i++) {
+          var s = document.createElement('div');
+          s.className = 'spark';
+          var angle = Math.random() * 360;
+          var dist = 40 + Math.random() * 30;
+          s.style.left = (75 + Math.cos(angle) * 10) + 'px';
+          s.style.top = (75 + Math.sin(angle) * 10) + 'px';
+          s.style.animationDelay = (Math.random() * 60) + 'ms';
+          wrap.appendChild(s);
+          (function (el) { setTimeout(function () { el.remove(); }, 700); })(s);
+        }
+      }
+
+      coin.addEventListener('click', function () { setScore(score + 1); });
+      reset.addEventListener('click', function () {
+        setScore(0);
+        if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.code === 'Space') { e.preventDefault(); setScore(score + 1); }
+      });
+
+      if (WebApp && WebApp.HapticFeedback) {
+        // лёгкая отдача при самом первом касании — чтобы было «живое»
+        coin.addEventListener('pointerdown', function () { WebApp.HapticFeedback.impactOccurred('soft'); });
+      }
+    })();
+  </script>
+</body>
+</html>
