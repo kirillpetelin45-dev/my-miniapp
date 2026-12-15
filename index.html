@@ -8,92 +8,41 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      background-color: var(--tg-theme-bg-color, #ffffff);
-      color: var(--tg-theme-text-color, #000000);
+      gap: 20px;
+      background-color: var(--tg-theme-bg-color, #f2f2f2);
+      color: var(--tg-theme-text-color, #1a1a1a);
       padding: 16px;
+      overflow: hidden;
     }
     .score {
-      font-size: 48px;
-      font-weight: 700;
-      line-height: 1;
-    }
-    .score small {
-      font-size: 16px;
-      font-weight: 400;
-      color: var(--tg-theme-hint-color, #888888);
-    }
-    .coin {
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffe08a, #d99a2b 70%);
-      border: 3px solid #b0791f;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
       font-size: 52px;
-      user-select: none;
-      -webkit-user-select: none;
-      cursor: pointer;
-      transition: transform 0.06s ease;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -1px;
+      transition: color 0.15s ease;
     }
-    .coin:active { transform: scale(0.92); }
-    .hint { color: var(--tg-theme-hint-color, #888888); font-size: 14px; }
-    button#reset {
-      margin-top: 8px;
-      padding: 10px 22px;
-      border: none;
-      border-radius: 10px;
-      background-color: var(--tg-theme-button-color, #2481cc);
-      color: var(--tg-theme-button-text-color, #ffffff);
+    .score.flash { color: var(--tg-theme-button-color, #2481cc); }
+    .score small {
       font-size: 15px;
-      cursor: pointer;
+      font-weight: 500;
+      color: var(--tg-theme-hint-color, #888);
+      letter-spacing: 0;
     }
-  </style>
-</head>
-<body>
-  <div class="score"><small>монеты: </small><span id="score">0</span></div>
-  <div class="coin" id="coin">🪙</div>
-  <div class="hint">Жми на монетку</div>
-  <button id="reset">Сбросить</button>
-
-  <script>
-    (function () {
-      var WebApp = window.Telegram.WebApp;
-      WebApp.ready();
-      WebApp.expand();
-
-      var scoreEl = document.getElementById('score');
-      var coin = document.getElementById('coin');
-      var reset = document.getElementById('reset');
-      var score = 0;
-
-      function add(n) {
-        score += n;
-        scoreEl.textContent = score;
-        if (WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('light');
-      }
-
-      coin.addEventListener('click', function () { add(1); });
-      reset.addEventListener('click', function () {
-        score = 0;
-        scoreEl.textContent = score;
-        if (WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success');
-      });
-
-      // клавиша пробел — тоже клик (удобно проверять в браузере)
-      document.addEventListener('keydown', function (e) {
-        if (e.code === 'Space') { e.preventDefault(); add(1); }
-      });
-    })();
-  </script>
-</body>
-</html>
+    .coin-wrap { position: relative; width: 150px; height: 150px; }
+    .coin {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #fff3c9, #f5c97a 55%, #d99a2b 82%);
+      border: 3px solid #b0791f;
+      box-shadow:
+        0 10px 26px rgba(176,121,31,.35),
+        inset 0 -6px 10px rgba(120,70,10,.35),
+        inset 0 6px 10px rgba(255,245,200,.6);
+      display: flex;
