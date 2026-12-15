@@ -18,44 +18,62 @@
     .bubble { position: absolute; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.14), rgba(255,255,255,0) 70%); animation: floatUp 9s linear infinite; }
     @keyframes floatUp { to { transform: translateY(-110vh) scale(1.3); } }
     .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 42px 42px; -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 40%, transparent 80%); mask-image: radial-gradient(ellipse at 50% 40%, #000 40%, transparent 80%); }
-    .bg-coin { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #ffe39a, #d99a2b 75%); opacity: .18; animation: bgCoin 11s linear infinite; }
+    .bg-coin { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #ffe39a, #d99a2b 75%); opacity: .18; animation: bgCoin 11s linear infinite; }
     @keyframes bgCoin { to { transform: translateY(-120vh) rotate(180deg); } }
 
     .app { position: relative; z-index: 1; height: 100vh; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(22,16,58,.6) 0%, rgba(22,16,58,.2) 60%, rgba(22,16,58,.85) 100%); }
     header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; border-bottom: 1px solid rgba(255,255,255,.08); }
     .logo { font-weight: 800; font-size: 19px; letter-spacing: .5px; }
     .logo span { color: #f5c97a; }
-    header .right { display: flex; align-items: center; gap: 8px; }
     header button { background: none; border: none; font-size: 18px; cursor: pointer; color: #fff; }
 
     nav.top { display: flex; gap: 6px; padding: 6px 14px 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
     nav.top button { flex: 1; padding: 9px 0; border: none; border-radius: 10px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.75); font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; }
     nav.top button.active { background: rgba(245,201,122,.22); color: #ffe3a8; }
 
-    main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 16px 16px calc(64px + 12px); gap: 14px; }
-    .screen { display: none; width: 100%; max-width: 400px; text-align: center; }
-    .screen.active { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 14px 16px calc(64px + 12px); gap: 12px; }
+    .screen { display: none; width: 100%; max-width: 380px; text-align: center; }
+    .screen.active { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 
-    .balance { font-size: 46px; font-weight: 800; letter-spacing: -1px; }
+    .balance { font-size: 44px; font-weight: 800; letter-spacing: -1px; }
     .balance small { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.6); }
     .balance.flash { color: #ffe3a8; }
 
-    /* купюра */
-    .bill-wrap { position: relative; width: 250px; height: 140px; perspective: 600px; }
-    .bill { position: absolute; inset: 0; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none;
-      box-shadow: 0 12px 30px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.3);
-      transition: background .3s, border-color .3s, transform .35s cubic-bezier(.2,.7,.2,1); cursor: grab; }
+    /* ВЕРТИКАЛЬНАЯ купюра 150 x 230 */
+    .bill-wrap { position: relative; width: 150px; height: 230px; perspective: 700px; }
+    .bill {
+      position: absolute; inset: 0; border-radius: 8px; padding: 12px 10px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      user-select: none; -webkit-user-select: none; cursor: grab;
+      box-shadow: 0 14px 34px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.35);
+      transition: background .3s, border-color .3s, transform .35s cubic-bezier(.2,.7,.2,1);
+      /* «бумага» банкноты: тёплый светлый фон + печать поверх */
+      background: linear-gradient(180deg, #fbf6e6 0%, #efe3c8 100%);
+      border: 2px solid #b9ad8a;
+      color: #3a3120;
+    }
     .bill.grabbing { cursor: grabbing; }
-    .bill .row-top { display: flex; justify-content: space-between; align-items: flex-start; }
-    .bill .denom { font-size: 30px; font-weight: 900; line-height: 1; }
-    .bill .sign { font-size: 15px; font-weight: 700; opacity: .85; }
+    .bill .edge { position: absolute; inset: 3px; border: 1px dashed rgba(120,95,50,.35); border-radius: 5px; pointer-events: none; }
+    .bill .corner { position: absolute; width: 18px; height: 18px; border-color: rgba(120,95,50,.55); border-style: solid; pointer-events: none; }
+    .bill .corner.tl { top: 6px; left: 6px; border-width: 1px 0 0 1px; }
+    .bill .corner.tr { top: 6px; right: 6px; border-width: 1px 1px 0 0; }
+    .bill .corner.bl { bottom: 6px; left: 6px; border-width: 0 0 1px 1px; }
+    .bill .corner.br { bottom: 6px; right: 6px; border-width: 0 1px 1px 0; }
+
+    .bill .head { text-align: center; }
+    .bill .bank { font-size: 9px; letter-spacing: 2px; font-weight: 700; color: #6b5a38; text-transform: uppercase; }
+    .bill .bank small { display:block; font-size: 8px; letter-spacing: 1px; color: #8a7a50; margin-top: 1px; }
+
     .bill .mid { text-align: center; }
-    .bill .mid .big { font-size: 40px; font-weight: 900; line-height: 1.05; }
-    .bill .mid .small { font-size: 10px; letter-spacing: 2px; opacity: .7; margin-top: 2px; }
-    .bill .row-bot { display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; opacity: .75; }
-    .bill .hint { position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%); font-size: 12px; color: rgba(255,255,255,.6); white-space: nowrap; }
-    .bill .arrow { display: block; font-size: 20px; line-height: 1; margin-bottom: 2px; animation: bob 1.2s ease infinite; }
-    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .bill .big { font-size: 42px; font-weight: 900; line-height: 1; color: #2c2414; }
+    .bill .words { font-size: 9px; letter-spacing: .5px; color: #7a6a48; margin-top: 4px; font-weight: 600; }
+
+    .bill .foot { text-align: center; font-size: 8px; color: #8a7a50; letter-spacing: .5px; }
+    .bill .serial { font-family: 'Courier New', monospace; letter-spacing: 1px; }
+
+    .bill .hint { position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); font-size: 11px; color: rgba(255,255,255,.6); white-space: nowrap; }
+    .bill .arrow { display: block; font-size: 18px; line-height: 1; margin-bottom: 2px; animation: bob 1.2s ease infinite; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
     .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 340px; }
     .stat { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 16px 12px; }
@@ -89,13 +107,21 @@
         <div class="balance"><small>накопил </small><span id="total">0</span> ₽</div>
         <div class="bill-wrap">
           <div class="bill" id="bill">
-            <div class="row-top"><span class="denom" id="denom">10</span><span class="sign">₽</span></div>
-            <div class="mid"><div class="big" id="big">10</div><div class="small">БАНК КИРЯ И ЯРА</div></div>
-            <div class="row-bot"><span id="botL">2026</span><span>СВАЙП ↑</span></div>
+            <div class="edge"></div>
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="head"><div class="bank">Банк России <small>· билет банка россии</small></div></div>
+            <div class="mid">
+              <div class="big" id="big">10</div>
+              <div class="words" id="words">десять рублей</div>
+            </div>
+            <div class="foot">
+              <div class="serial" id="serial">№ АБ 1234567</div>
+              <div style="margin-top:2px">2026 · <span id="denomL">10</span> ₽</div>
+            </div>
             <div class="hint"><span class="arrow">▲</span>листай вверх</div>
           </div>
         </div>
-        <div style="color:rgba(255,255,255,.6);font-size:13px">Веди пальцем снизу купюры вверх — быстро, по многу раз</div>
+        <div style="color:rgba(255,255,255,.6);font-size:12px">Палец на низ купюры — и веди вверх, вдоль неё. Быстро, много раз.</div>
       </section>
 
       <section class="screen" id="scr-stats">
@@ -108,9 +134,9 @@
       </section>
 
       <section class="screen" id="scr-about">
-        <div style="font-size:46px">💰</div>
+        <div style="font-size:44px">💰</div>
         <div style="font-weight:700;font-size:17px">Листай деньги</div>
-        <div style="color:rgba(255,255,255,.65);font-size:13px;max-width:290px;line-height:1.5">Чем больше налистал — тем крупнее купюра. Начинаешь с 10 ₽, добираешься до тысячи. Свайп вверх — деньги в копилку.</div>
+        <div style="color:rgba(255,255,255,.65);font-size:13px;max-width:290px;line-height:1.5">Настоящие купюры, вертикально. Чем больше налистал — тем крупнее банкнота: 10 → 50 → 100 → 500 → 1000.</div>
       </section>
     </main>
 
@@ -128,27 +154,34 @@
 
       var totalEl = document.getElementById('total');
       var bill = document.getElementById('bill');
-      var denomEl = document.getElementById('denom');
       var bigEl = document.getElementById('big');
+      var wordsEl = document.getElementById('words');
+      var serialEl = document.getElementById('serial');
+      var denomLEl = document.getElementById('denomL');
 
-      // номиналы: порог суммы → какая купюра на экране
-      var TIERS = [
-        [0, 10], [100, 50], [1000, 100], [10000, 500], [100000, 1000]
-      ];
-      var COLORS = {
-        10: '#e8e2c8', 50: '#d9c8f0', 100: '#c9e8d8', 500: '#f2d7a0', 1000: '#f5c97a'
-      };
-      var EDGE = { 10: '#b9b08a', 50: '#a38fc4', 100: '#8fc4a8', 500: '#c9a96a', 1000: '#b0791f' };
+      var TIERS = [ [0,10], [100,50], [1000,100], [10000,500], [100000,1000] ];
+      var WORDS = { 10: 'десять рублей', 50: 'пятьдесят рублей', 100: 'сто рублей', 500: 'пятьсот рублей', 1000: 'тысяча рублей' };
+      var BILL_COLOR = { 10: '#e7ddb8', 50: '#d8c6ee', 100: '#bcd6ec', 500: '#f0c9a8', 1000: '#e8c28a' };
+      var BILL_EDGE = { 10: '#a89a66', 50: '#9a7fc4', 100: '#7aa8c4', 500: '#c98a5a', 1000: '#b0791f' };
+      var BANK_TINT = { 10: '#8a7a48', 50: '#9a7fc4', 100: '#5f94b8', 500: '#b87a3c', 1000: '#a06a20' };
 
       var total = 0, best = 0, swipes = 0, shown = 0;
 
-      function tierFor(sum) {
-        var t = 10;
-        for (var i = 0; i < TIERS.length; i++) if (sum >= TIERS[i][0]) t = TIERS[i][1];
-        return t;
-      }
+      function tierFor(sum) { var t = 10; for (var i = 0; i < TIERS.length; i++) if (sum >= TIERS[i][0]) t = TIERS[i][1]; return t; }
       function fmt(n) { return n.toLocaleString('ru-RU'); }
 
+      function renderBill() {
+        var t = tierFor(total);
+        bigEl.textContent = t; denomLEl.textContent = t;
+        wordsEl.textContent = WORDS[t];
+        // серия меняется от номинала — чтобы выглядело «другой купюрой»
+        var ser = { 10: 'АБ', 50: 'ВГ', 100: 'ДЕ', 500: 'ЖЗ', 1000: 'КЛ' }[t];
+        var num = 100000 + (t * 7919) % 900000;
+        serialEl.textContent = '№ ' + ser + ' ' + num;
+        bill.style.background = 'linear-gradient(180deg, #fbf6e6 0%, ' + BILL_COLOR[t] + ' 100%)';
+        bill.style.borderColor = BILL_EDGE[t];
+        bill.style.color = BANK_TINT[t];
+      }
       function setTotal(n) {
         total = n;
         if (n > best) best = n;
@@ -158,14 +191,6 @@
         if (document.getElementById('scr-stats').classList.contains('active')) renderStats();
         animateTo(n);
       }
-
-      function renderBill() {
-        var t = tierFor(total);
-        denomEl.textContent = t; bigEl.textContent = t;
-        bill.style.background = COLORS[t];
-        bill.style.borderColor = EDGE[t];
-      }
-
       function animateTo(target) {
         clearInterval(animateTo.t);
         var from = shown, steps = 8, i = 0, step = (target - from) / steps;
@@ -176,44 +201,29 @@
         }, 25);
       }
 
-      // ---- свайп: движение вверх по купюре = бросок
-      var billWrap = document.querySelector('.bill-wrap');
-      var startY = null, startX = null;
-      var MIN_DIST = 30; // px вверх, чтобы засчитать
-
-      function pointerDown(e) {
-        var p = e.touches ? e.touches[0] : e;
-        startY = p.clientY; startX = p.clientX;
-        bill.classList.add('grabbing');
-        if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('soft');
-      }
-      function pointerMove(e) { if (startY === null) return; if (e.touches) e.preventDefault(); }
-      function pointerUp(e) {
+      // ---- свайп ВВЕРХ по вертикальной купюре
+      var startY = null, startX = null, MIN = 30;
+      function pd(e) { var p = e.touches ? e.touches[0] : e; startY = p.clientY; startX = p.clientX; bill.classList.add('grabbing'); if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('soft'); }
+      function pm(e) { if (startY === null) return; if (e.touches) e.preventDefault(); }
+      function pu(e) {
         if (startY === null) { bill.classList.remove('grabbing'); return; }
         var p = e.changedTouches ? e.changedTouches[0] : e;
-        var dy = startY - p.clientY; // >0 = вверх
-        var dx = Math.abs(p.clientX - startX);
-        if (dy > MIN_DIST && dy > dx * 0.5) {
-          // чем длиннее свайп — тем больше, но не жадничаем: база 10..25 за бросок
-          var add = 10 + Math.min(15, Math.floor(dy / 12));
-          swipes++;
-          setTotal(total + add);
-        }
-        startY = null; startX = null;
-        bill.classList.remove('grabbing');
+        var dy = startY - p.clientY, dx = Math.abs(p.clientX - startX);
+        if (dy > MIN && dy > dx * 0.6) { var add = 10 + Math.min(15, Math.floor(dy / 12)); swipes++; setTotal(total + add); }
+        startY = null; bill.classList.remove('grabbing');
       }
-      bill.addEventListener('touchstart', pointerDown, { passive: true });
-      bill.addEventListener('touchmove', pointerMove, { passive: false });
-      bill.addEventListener('touchend', pointerUp);
+      bill.addEventListener('touchstart', pd, { passive: true });
+      bill.addEventListener('touchmove', pm, { passive: false });
+      bill.addEventListener('touchend', pu);
       bill.addEventListener('mousedown', function (e) { startY = e.clientY; startX = e.clientX; bill.classList.add('grabbing'); });
       window.addEventListener('mouseup', function (e) {
         if (startY === null) return;
         var dy = startY - e.clientY, dx = Math.abs(e.clientX - startX);
-        if (dy > MIN_DIST && dy > dx * 0.5) { var add = 10 + Math.min(15, Math.floor(dy / 12)); swipes++; setTotal(total + add); }
+        if (dy > MIN && dy > dx * 0.6) { var add = 10 + Math.min(15, Math.floor(dy / 12)); swipes++; setTotal(total + add); }
         startY = null; bill.classList.remove('grabbing');
       });
 
-      // ---- вкладки (те же, что в прошлый раз)
+      // ---- вкладки
       var screens = { swipe: document.getElementById('scr-swipe'), stats: document.getElementById('scr-stats'), about: document.getElementById('scr-about') };
       var topBtns = document.querySelectorAll('nav.top button'), botBtns = document.querySelectorAll('nav.bottom button');
       function switchScreen(name) {
@@ -228,11 +238,10 @@
       botBtns.forEach(function (b) { b.addEventListener('click', function () { switchScreen(b.dataset.screen); }); });
       document.getElementById('topHome').addEventListener('click', function () { switchScreen('swipe'); });
       document.getElementById('topMore').addEventListener('click', function () { switchScreen('about'); });
-
       function renderStats() { document.getElementById('stTotal').textContent = fmt(total); document.getElementById('stBest').textContent = fmt(best); document.getElementById('stSwipes').textContent = swipes; }
       document.getElementById('resetBtn').addEventListener('click', function () { total = 0; renderBill(); renderStats(); animateTo(0); if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success'); });
 
-      // ---- фон: пузыри + летящие монетки
+      // ---- фон
       var bg = document.querySelector('.bg');
       for (var i = 0; i < 8; i++) {
         var b = document.createElement('div'); b.className = 'bubble';
