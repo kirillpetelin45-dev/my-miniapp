@@ -5,72 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <title>Cheddrx Flip</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; touch-action: manipulation; }
-    body {
-      font-family: 'Nunito', system-ui, sans-serif; color: #2a2118;
-      overflow: hidden; position: relative;
-      background: linear-gradient(160deg, #87CEEB 0%, #ffe8d6 55%, #FFB86C 100%);
-    }
+    body { font-family: system-ui, sans-serif; color: #2a2118; overflow: hidden; position: relative;
+      background: linear-gradient(160deg, #87CEEB 0%, #ffe8d6 55%, #FFB86C 100%); }
     body.dark { background: linear-gradient(160deg, #1a1b2e 0%, #3a2f5c 55%, #6a1f5c 100%); }
     .bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
     .cloud { position: absolute; background: rgba(255,255,255,.4); border-radius: 50%; filter: blur(8px); animation: drift 16s linear infinite; }
     body.dark .cloud { background: rgba(255,255,255,.1); }
     @keyframes drift { to { transform: translateX(-120vw) scale(1.4); } }
-    .glow { position: absolute; border-radius: 50%; filter: blur(50px); opacity: .3; pointer-events: none; }
 
     .app { position: relative; z-index: 1; height: 100vh; display: flex; flex-direction: column; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px; z-index: 3; }
-    .logo { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 21px; letter-spacing: .5px; color: #5a3a1a; }
-    body.dark .logo { color: #ffe3a8; }
-    .logo span { color: #FF8C00; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px; z-index: 6; background: rgba(255,255,255,.25); }
     .hud { display: flex; gap: 12px; font-weight: 700; font-size: 15px; color: #5a3a1a; }
     body.dark .hud { color: #fff; }
     .hud b { font-size: 17px; }
     .hud .coins span { color: #FF8C00; }
-    .hud .best span { color: #e08a2a; }
     header button { background: none; border: none; font-size: 18px; cursor: pointer; color: #5a3a1a; }
     body.dark header button { color: #fff; }
 
-    nav.top { display: flex; gap: 6px; padding: 6px 14px 10px; border-bottom: 1px solid rgba(120,70,30,.15); z-index: 3; background: rgba(255,255,255,.25); }
+    nav.top { display: flex; gap: 6px; padding: 6px 14px 10px; border-bottom: 1px solid rgba(120,70,30,.15); z-index: 6; background: rgba(255,255,255,.25); }
     body.dark nav.top { border-bottom-color: rgba(255,255,255,.1); background: rgba(43,16,58,.3); }
-    nav.top button { flex: 1; padding: 9px 0; border: none; border-radius: 10px; background: rgba(255,255,255,.5); color: #6b4a30; font-family:'Baloo 2',cursive; font-size: 13px; font-weight: 700; cursor: pointer; transition:.15s; }
+    nav.top button { flex:1; padding: 9px 0; border:none; border-radius:10px; background: rgba(255,255,255,.5); color:#6b4a30; font-weight:700; cursor:pointer; font-size:13px; transition:.15s; }
     body.dark nav.top button { background: rgba(255,255,255,.1); color: rgba(255,255,255,.8); }
-    nav.top button.active { background: linear-gradient(135deg,#FF8C00,#FF5C3C); color: #fff; }
+    nav.top button.active { background: linear-gradient(135deg,#FF8C00,#FF5C3C); color:#fff; }
 
-    main { flex: 1; position: relative; overflow: hidden; z-index: 2; }
+    /* ГЛАВНОЕ: main занимает всю высоту, #game — абсолютный inset */
+    main { flex: 1; position: relative; overflow: hidden; z-index: 2; min-height: 0; }
     .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; overflow-y: auto; }
     .screen.active { display: flex; }
 
-    /* стартовый экран */
-    .greet { font-family:'Baloo 2',cursive; font-size: 26px; font-weight: 800; line-height: 1.3; color: #5a3a1a; }
-    body.dark .greet { color: #fff; }
-    .greet .bird { font-size: 34px; }
-    .sub { font-size: 14px; color: #6b4a30; line-height: 1.5; }
-    body.dark .sub { color: rgba(255,255,255,.8); }
-    .bigbtn { width: 100%; max-width: 330px; padding: 15px; border: none; border-radius: 16px; font-family:'Baloo 2',cursive; font-size: 19px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 22px rgba(255,140,0,.4); transition:.12s; }
-    .bigbtn.play { background: linear-gradient(135deg,#FF8C00,#FF5C3C); color:#fff; }
-    .bigbtn.ghost { background: rgba(255,255,255,.55); color:#6b4a30; box-shadow:none; }
-    body.dark .bigbtn.ghost { background: rgba(255,255,255,.12); color:#fff; }
-    .bigbtn:active { transform: scale(.96); }
-
-    /* игра */
-    #game { flex: 1; position: relative; }
+    #game { position: absolute; inset: 0; min-height: 0; }
     #scene { position: absolute; inset: 0; }
+
     .pipe { position: absolute; width: 54px; border-radius: 10px; background: linear-gradient(180deg,#2ECC71,#1fa855); box-shadow: 0 4px 12px rgba(0,0,0,.25), inset 0 0 0 2px rgba(20,70,40,.4); z-index: 3; }
-    .pipe .cap { position: absolute; left:-10px; right:-10px; height:16px; border-radius:6px; background: linear-gradient(180deg,#3dd87a,#26a85a); }
+    .pipe .cap { position:absolute; left:-10px; right:-10px; height:16px; border-radius:6px; background: linear-gradient(180deg,#3dd87a,#26a85a); }
     .pipe.top .cap { top:-12px; } .pipe.bot .cap { bottom:-12px; }
     .ground { position: absolute; left:0; right:0; bottom:0; height:52px; background: linear-gradient(180deg,#d9b482,#b8946a); border-top:3px solid #9a7c52; z-index:5; }
-    .ground::after { content:''; position:absolute; left:-2px; right:-2px; top:-4px; height:8px; background: repeating-linear-gradient(90deg,#c9a87a 0 12px, transparent 12px 20px); }
 
-    /* птица пухлая, большие глаза */
-    .bird { position: absolute; z-index: 4; cursor: pointer; transform-origin: center; will-change: transform; animation: idle 2.4s ease-in-out infinite; }
+    .bird { position: absolute; z-index: 4; cursor: pointer; transform-origin: center; animation: idle 2.4s ease-in-out infinite; }
     @keyframes idle { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(6px) rotate(2deg); } }
     .bird.tilt { animation: none; transform: rotate(-18deg); }
     .bird .body { width: 40px; height: 34px; border-radius: 50% 50% 44% 44%; background: var(--bird,#FFD93D); box-shadow: inset -6px -5px 12px rgba(0,0,0,.2), 0 5px 14px rgba(0,0,0,.3); position:relative; }
-    .bird .head { position:absolute; top:-16px; left:10px; width: 25px; height: 21px; border-radius:50%; background: var(--bird,#FFD93D); box-shadow: inset -3px -3px 6px rgba(0,0,0,.18); }
+    .bird .head { position:absolute; top:-16px; left:10px; width:25px; height:21px; border-radius:50%; background: var(--bird,#FFD93D); box-shadow: inset -3px -3px 6px rgba(0,0,0,.18); }
     .bird .eye { position:absolute; top:4px; left:6px; width:11px; height:13px; border-radius:50%; background:#fff; box-shadow: inset 2px 2px 3px rgba(0,0,0,.4); }
     .bird .eye .pup { position:absolute; top:3px; left:3px; width:5px; height:6px; border-radius:50%; background:#1a1a1a; }
     .bird .beak { position:absolute; top:10px; right:-6px; width:12px; height:8px; border-radius:0 50% 50% 0; background:#FF8C00; }
@@ -78,119 +56,88 @@
     .bird .wing.down { transform: rotate(-52deg); }
     .bird .cheek { position:absolute; top:12px; left:-2px; width:7px; height:5px; border-radius:50%; background: rgba(255,140,0,.55); }
 
-    .feather { position: absolute; z-index: 8; pointer-events: none; font-size: 16px; animation: feather 1.1s ease-out forwards; }
-    @keyframes feather { 0% { opacity:1; transform: translate(0,0) scale(1) rotate(0); } 100% { opacity:0; transform: translate(20px,-40px) scale(1.6) rotate(40deg); } }
-    .spark { position: absolute; z-index: 7; pointer-events: none; width: 8px; height: 8px; border-radius: 50%; background: #FFD700; box-shadow: 0 0 8px #FFD700; animation: spark .9s ease-out forwards; }
-    @keyframes spark { to { opacity:0; transform: translateY(-50px) scale(1.5); } }
-    .confetti { position: fixed; top:-20px; left:0; width:100%; height:100%; pointer-events:none; z-index:9; overflow:hidden; }
-
-    .over { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 10; flex-direction: column; gap: 12px; padding: 20px; text-align: center; background: rgba(26,27,46,.55); backdrop-filter: blur(5px); }
+    .over { position: absolute; inset: 0; display: none; align-items:center; justify-content:center; z-index:10; flex-direction:column; gap:12px; padding:20px; text-align:center; background: rgba(26,27,46,.55); backdrop-filter:blur(5px); }
     .over.show { display: flex; }
-    .over .go { font-family:'Baloo 2',cursive; font-size: 30px; font-weight: 800; color:#fff; text-shadow:0 3px 10px rgba(0,0,0,.4); }
-    .over .sc { font-size: 16px; color:#fff; font-weight:700; }
-    .over .sc b { font-size: 24px; color: #FFD700; }
+    .over .go { font-size: 28px; font-weight: 800; color:#fff; text-shadow:0 3px 10px rgba(0,0,0,.4); }
+    .over .sc { font-size:16px; color:#fff; font-weight:700; }
+    .over .sc b { font-size:24px; color:#FFD700; }
+    button.big { width:auto; max-width:260px; padding:15px; border:none; border-radius:16px; font-size:18px; font-weight:800; cursor:pointer; box-shadow:0 8px 22px rgba(255,140,0,.4); }
+    button.big.play { background: linear-gradient(135deg,#FF8C00,#FF5C3C); color:#fff; }
+    button.big.ghost { background: rgba(255,255,255,.55); color:#6b4a30; box-shadow:none; margin-top:6px; }
+    body.dark button.big.ghost { background: rgba(255,255,255,.12); color:#fff; }
+    button.big:active { transform: scale(.96); }
+    .tries-box { position:absolute; left:16px; bottom:70px; z-index:6; font-weight:700; font-size:14px; color:#5a3a1a; background:rgba(255,255,255,.55); border-radius:10px; padding:6px 12px; }
+    body.dark .tries-box { color:#fff; background: rgba(255,255,255,.12); }
 
-    /* магазин / реф / задание */
-    .card { width:100%; max-width:360px; background: rgba(255,255,255,.7); border-radius:18px; padding:16px 18px; color:#5a3a1a; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
-    body.dark .card { background: rgba(43,16,58,.6); color:#fff; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
-    .card h3 { font-family:'Baloo 2',cursive; font-size:20px; margin-bottom:10px; color:#e08a2a; }
-    .skin { display:flex; align-items:center; gap:12px; background: rgba(255,255,255,.55); border-radius:14px; padding:12px 14px; margin-top:8px; }
-    body.dark .skin { background: rgba(255,255,255,.1); }
-    .skin .ic { font-size: 30px; width: 44px; text-align:center; }
-    .skin .nm { font-weight:700; font-size:15px; }
-    .skin .pr { font-size:12px; color:#8a6a48; margin-top:2px; }
-    body.dark .skin .pr { color: rgba(255,255,255,.6); }
-    .skin .buy { margin-left:auto; padding:8px 14px; border:none; border-radius:10px; font-family:'Baloo 2',cursive; font-size:13px; font-weight:700; cursor:pointer; background: linear-gradient(135deg,#FF8C00,#FF5C3C); color:#fff; }
-    .skin .buy.own { background: rgba(120,70,30,.2); color:#8a6a48; cursor:default; }
-    .skin .buy.dis { opacity:.5; cursor:not-allowed; }
-    .ref-link { font-family:monospace; font-size:13px; background: rgba(0,0,0,.12); border-radius:9px; padding:10px 12px; word-break:break-all; margin:8px 0; }
-    body.dark .ref-link { background: rgba(255,255,255,.1); color:#ffe3a8; }
-    .stat-row { display:flex; justify-content:space-between; font-size:14px; padding:6px 0; border-bottom:1px dashed rgba(120,70,30,.2); }
+    .confetti { position:fixed; top:-20px; left:0; width:100%; height:100%; pointer-events:none; z-index:9; overflow:hidden; }
 
-    nav.bottom { position: fixed; left:0; right:0; bottom:0; display:flex; justify-content:space-around; align-items:center; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: rgba(255,240,220,.86); backdrop-filter: blur(10px); border-top:1px solid rgba(120,70,30,.2); z-index:6; }
-    body.dark nav.bottom { background: rgba(43,16,58,.84); border-top-color: rgba(255,255,255,.12); }
-    nav.bottom button { flex:0 0 auto; width:56px; height:42px; border:none; background:transparent; color:#b8845a; font-family:'Baloo 2',cursive; font-size:11px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:.15s; }
-    body.dark nav.bottom button { color: rgba(255,255,255,.6); }
+    nav.bottom { position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:space-around; align-items:center; padding:8px 0 calc(8px + env(safe-area-inset-bottom)); background:rgba(255,240,220,.86); backdrop-filter:blur(10px); border-top:1px solid rgba(120,70,30,.2); z-index:6; }
+    body.dark nav.bottom { background:rgba(43,16,58,.84); border-top-color:rgba(255,255,255,.12); }
+    nav.bottom button { flex:0 0 auto; width:56px; height:42px; border:none; background:transparent; color:#b8845a; font-size:11px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:.15s; }
+    body.dark nav.bottom button { color:rgba(255,255,255,.6); }
     nav.bottom button .ic { font-size:20px; line-height:1; }
     nav.bottom button.active { color:#e86440; }
     body.dark nav.bottom button.active { color:#ffd6c4; }
-
-    #settingsPanel { display:none; position:fixed; inset:0; z-index:20; background:rgba(26,27,46,.5); backdrop-filter:blur(4px); align-items:center; justify-content:center; flex-direction:column; gap:10px; padding:20px; }
-    #settingsPanel .card { background:rgba(255,255,255,.94); }
   </style>
 </head>
 <body>
   <div class="bg" aria-hidden="true"></div>
+
   <div class="app" id="app">
     <header>
-      <div class="logo">🐤 <span>Cheddrx Flip</span></div>
       <div class="hud"><span class="coins">🪙 <b id="coins">0</b></span><span class="best">🏆 <b id="best">0</b></span></div>
-      <button id="settingsBtn">⚙️</button>
+      <button id="settingsBtn" title="Настройки">⚙️</button>
     </header>
-    <nav class="top" id="topNav">
+    <nav class="top">
       <button data-screen="home" class="active">🏠 Дом</button>
       <button data-screen="shop">🛒 Магазин</button>
       <button data-screen="ref">👥 Друзья</button>
     </nav>
 
     <main>
-      <!-- СТАРТ -->
       <section class="screen active" id="scr-home">
-        <div class="greet"><span class="bird">🐤</span><br>Привет! Я <b>Bird</b><br>Тапай, чтобы взлететь, и собирай монеты.</div>
-        <div class="sub">Готов к полёту?</div>
-        <button class="bigbtn play" id="playBtn">Играть</button>
-        <button class="bigbtn ghost" id="profileBtn">👤 Профиль</button>
-        <button class="bigbtn ghost" id="inviteBtn">👥 Пригласить друзей</button>
+        <div style="font-size:52px">🐤</div>
+        <div style="font-size:22px;font-weight:800;color:#5a3a1a;line-height:1.3">Привет! Я <b style="color:#e08a2a">Bird</b><br>Тапай, чтобы взлететь, и собирай монеты.</div>
+        <div style="font-size:14px;color:#8a6a48">Готов к полёту?</div>
+        <button class="big play" id="playBtn">Играть</button>
+        <button class="big ghost" id="profileBtn">👤 Профиль</button>
+        <button class="big ghost" id="inviteBtn">👥 Пригласить друзей</button>
       </section>
 
-      <!-- ИГРА -->
       <section class="screen" id="scr-game">
-        <div id="game"><div id="scene"></div><div class="ground" id="ground"></div>
+        <div id="game">
+          <div id="scene"></div>
+          <div class="ground" id="ground"></div>
           <div class="bird" id="bird"><div class="body"></div><div class="head"><div class="eye"><div class="pup"></div></div><div class="beak"></div></div><div class="wing" id="wing"></div><div class="cheek"></div></div>
           <div class="over" id="over">
             <div class="go">Ой! Птичка задела трубу.</div>
             <div class="sc">Результат: <b id="finalCoins">0</b> монет</div>
-            <button class="bigbtn play" id="againBtn" style="width:auto;max-width:240px">Ещё раз</button>
-            <button class="bigbtn ghost" id="claimBtn" style="width:auto;max-width:240px">Забрать награду</button>
+            <button class="big play" id="againBtn">Ещё раз</button>
+            <button class="big ghost" id="claimBtn" style="width:auto;max-width:220px">Забрать награду</button>
           </div>
         </div>
-        <div style="position:absolute; left:16px; bottom:70px; z-index:6; font-weight:700; font-size:14px; color:#5a3a1a; background:rgba(255,255,255,.5); border-radius:10px; padding:6px 12px;">
-          Осталось попыток: <b id="tries">25</b>/25 <span id="energy" style="font-size:11px;color:#8a6a48"></span>
-        </div>
+        <div class="tries-box">Осталось попыток: <b id="tries">25</b>/25 <span id="energy" style="font-size:11px;color:#8a6a48"></span></div>
       </section>
 
-      <!-- МАГАЗИН -->
       <section class="screen" id="scr-shop">
-        <div class="card"><h3>Выбери своего пернатого</h3>
-          <div class="skin" data-skin="0"><div class="ic">🐤</div><div><div class="nm">Обычная птичка</div><div class="pr">бесплатно</div></div><button class="buy own">выбрано</button></div>
-          <div class="skin" data-skin="1"><div class="ic">🔥</div><div><div class="nm">Золотой феникс</div><div class="pr">5000 монет · +5% к заработку</div></div><button class="buy">Купить</button></div>
-          <div class="skin" data-skin="2"><div class="ic">🦅</div><div><div class="nm">Теневой коршун</div><div class="pr">12 000 монет · +10% к заработку</div></div><button class="buy">Купить</button></div>
-          <div class="skin" data-skin="3"><div class="ic">🦉</div><div><div class="nm">Космический совёнок</div><div class="pr">25 000 монет · ×2 монеты по пятницам</div></div><button class="buy">Купить</button></div>
-        </div>
+        <div style="font-size:20px;font-weight:800;color:#e08a2a;padding:16px">Выбери своего пернатого</div>
+        <div style="width:100%;max-width:360px" id="shopList"></div>
       </section>
 
-      <!-- РЕФЕРАЛЫ -->
       <section class="screen" id="scr-ref">
-        <div class="card"><h3>Пригласи друга — получи 1000 монет!</h3>
-          <div class="stat-row"><span>Ты пригласил:</span><b id="refCount">0</b> друзей</div>
-          <div class="ref-link" id="refLink">t.me/cheddrxflip_bot?start=0</div>
-          <button class="bigbtn play" id="copyRef" style="width:auto;max-width:280px">📋 Скопировать ссылку</button>
-          <div class="sub" style="margin-top:6px">Друг запускает бота по ссылке — тебе капает 1000 монет (локально, для витрины).</div>
-        </div>
+        <div style="font-size:20px;font-weight:800;color:#e08a2a;padding:16px">Пригласи друга — получи 1000 монет!</div>
+        <div style="width:100%;max-width:340px;text-align:center;font-size:14px;color:#6b4a30">Ты пригласил: <b id="refCount">0</b></div>
+        <div style="width:100%;max-width:340px;font-family:monospace;font-size:13px;background:rgba(0,0,0,.12);border-radius:9px;padding:10px 12px;margin:10px 0;word-break:break-all" id="refLink">t.me/cheddrxflip_bot?start=0</div>
+        <button class="big play" id="copyRef">📋 Скопировать ссылку</button>
       </section>
 
-      <!-- ПРОФИЛЬ / задание дня -->
       <section class="screen" id="scr-profile">
-        <div class="card"><h3>Задание дня</h3>
-          <div class="stat-row"><span>Пролети 20 труб</span><b id="dailyPipes">0</b>/20</div>
-          <div class="stat-row"><span>Награда</span><b>500 монет + 1 бустер</b></div>
-          <button class="bigbtn play" id="claimDaily" style="width:auto;max-width:260px">Забрать награду</button>
-          <div class="sub" style="margin-top:8px">Сбрасывается каждый день (по памяти телефона).</div>
-        </div>
-        <div class="card" style="margin-top:6px"><h3>Топ недели</h3>
-          <div class="stat-row"><span>1 · Ты</span><b id="top1">0</b></div>
-          <div class="stat-row"><span>2 · Bird</span><b>3120</b></div>
-          <div class="stat-row"><span>3 · Гость</span><b>2780</b></div>
+        <div style="font-size:20px;font-weight:800;color:#e08a2a;padding:16px">Профиль · Задание дня</div>
+        <div style="width:100%;max-width:340px;text-align:left;font-size:14px;color:#6b4a30;background:rgba(255,255,255,.55);border-radius:14px;padding:14px">
+          <div style="font-weight:700">Пролети 20 труб</div>
+          <div>Награда: 500 монет + 1 бустер</div>
+          <div style="margin-top:6px">Прогресс: <b id="dailyPipes">0</b>/20</div>
+          <button class="big play" id="claimDaily" style="width:auto;max-width:200px;margin-top:10px">Забрать награду</button>
         </div>
       </section>
     </main>
@@ -202,11 +149,18 @@
     </nav>
   </div>
 
-  <div id="settingsPanel">
-    <div class="card"><h3>Настройки</h3>
-      <label>Фон</label><select id="setBg"><option value="light">Светлый (небо→персик)</option><option value="dark">Тёмный (сине-фиолет)</option><option value="auto">Как в Telegram</option></select>
-      <label>Скорость</label><select id="setSpeed"><option value="0.7">Медленно (легче)</option><option value="1" selected>Средне</option><option value="1.35">Быстро</option></select>
-      <button class="done" id="closeSettings" style="width:100%;margin-top:12px;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#FF8C00,#FF5C3C);color:#fff;font-size:15px;font-weight:700;cursor:pointer">Готово</button>
+  <div id="settingsPanel" style="display:none;position:fixed;inset:0;z-index:20;background:rgba(26,27,46,.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:20px">
+    <div style="background:rgba(255,255,255,.94);border-radius:18px;padding:18px 20px;width:100%;max-width:360px;color:#2a2118">
+      <div style="font-weight:800;font-size:17px;margin-bottom:12px">Настройки</div>
+      <label style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Фон</label>
+      <select id="setBg" style="width:100%;padding:8px;border-radius:9px;border:1px solid #d9b482;font-size:14px;background:#fff;color:#2a2118">
+        <option value="light">Светлый (небо→персик)</option><option value="dark">Тёмный</option><option value="auto">Как в Telegram</option>
+      </select>
+      <label style="display:block;font-size:13px;font-weight:600;margin:10px 0 4px">Скорость</label>
+      <select id="setSpeed" style="width:100%;padding:8px;border-radius:9px;border:1px solid #d9b482;font-size:14px;background:#fff;color:#2a2118">
+        <option value="0.7">Медленно (легче)</option><option value="1" selected>Средне</option><option value="1.35">Быстро</option>
+      </select>
+      <button id="closeSettings" style="margin-top:14px;width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#FF8C00,#FF5C3C);color:#fff;font-size:15px;font-weight:700;cursor:pointer">Готово</button>
     </div>
   </div>
 
@@ -216,69 +170,78 @@
       if (WebApp) { WebApp.ready(); WebApp.expand(); }
       var $ = function (id) { return document.getElementById(id); };
 
-      // ---- сохранение (localStorage — «прогресс» как у игр, но на телефоне)
-      var S = (function () {
-        var b = { coins:0, best:0, skin:0, bought:[0], tries:25, energyT:0, dailyPipes:0, dailyDone:false, dailyDay:'', refCount:0, bg:'auto', speed:'1', fx:true };
-        try { return Object.assign(b, JSON.parse(localStorage.getItem('cheddrx') || '{}')); } catch (e) { return b; }
-      })();
+      // ---- сохранение
+      var S = { coins:0, best:0, skin:0, bought:[0], tries:25, dailyPipes:0, dailyDone:false, dailyDay:'', refCount:0, bg:'auto', speed:'1', fx:true };
+      try { var saved = JSON.parse(localStorage.getItem('cheddrx') || '{}'); for (var k in saved) S[k] = saved[k]; } catch (e) {}
       function save() { try { localStorage.setItem('cheddrx', JSON.stringify(S)); } catch (e) {} }
       function today() { var d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
       if (S.dailyDay !== today()) { S.dailyPipes = 0; S.dailyDone = false; S.dailyDay = today(); save(); }
-      // энергия: 25 попыток, восстановление 15 мин — храним timestamp (витрина, локально)
-      function energyLeft() { return Math.max(0, 25 - S.tries); }
-      function energyText() { return S.tries < 25 ? '⏳ восстановится через 15 мин' : ''; }
+      function energyText() { return S.tries < 25 ? '⏳ через 15 мин' : ''; }
 
       var DARK = false;
-      function applyTheme() {
-        var autoDark = (WebApp && WebApp.colorScheme === 'dark') || (!WebApp && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        DARK = (S.bg === 'dark') || (S.bg === 'auto' && autoDark);
-        document.body.classList.toggle('dark', DARK);
-      }
+      function applyTheme() { var autoDark = (WebApp && WebApp.colorScheme === 'dark') || (!WebApp && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); DARK = (S.bg === 'dark') || (S.bg === 'auto' && autoDark); document.body.classList.toggle('dark', DARK); }
       if (WebApp) WebApp.onEvent && WebApp.onEvent('themeChanged', applyTheme);
 
-      // ---- скины: цвет птицы + бонус к заработку
+      // ---- скины
       var SKINS = [
         { ic:'🐤', name:'Обычная птичка', color:'#FFD93D', wing:'#e8a83a', mul:1, price:0 },
         { ic:'🔥', name:'Золотой феникс', color:'#FFD700', wing:'#ff8a3c', mul:1.05, price:5000 },
         { ic:'🦅', name:'Теневой коршун', color:'#5a5a6a', wing:'#3a3a4a', mul:1.10, price:12000 },
         { ic:'🦉', name:'Космический совёнок', color:'#c9d6ff', wing:'#8a9aff', mul:1.0, price:25000 }
       ];
-      function skinMul() {
-        var friday = (new Date().getDay() === 5);
-        var m = SKINS[S.skin].mul;
-        if (friday && S.skin === 3) m = 2; // ×2 по пятницам
-        return m;
-      }
-      function applySkin() {
+      function skinMul() { var friday = (new Date().getDay() === 5); var m = SKINS[S.skin].mul; if (friday && S.skin === 3) m = 2; return m; }
+      function applySkinUI() {
         var sk = SKINS[S.skin];
         $('bird').style.setProperty('--bird', sk.color);
         $('bird').style.setProperty('--wing', sk.wing);
-        document.querySelectorAll('.skin').forEach(function (el, i) {
-          var b = el.querySelector('.buy');
-          if (S.bought.indexOf(i) >= 0) { b.textContent = (i === S.skin) ? 'выбрано' : 'выбрать'; b.className = 'buy' + (i === S.skin ? ' own' : ''); }
-          else { b.textContent = 'Купить ' + skPrice(i); b.className = 'buy' + (S.coins < SKINS[i].price ? ' dis' : ''); }
+        var list = $('shopList'); list.innerHTML = '';
+        SKINS.forEach(function (sk2, i) {
+          var bought = S.bought.indexOf(i) >= 0;
+          var div = document.createElement('div');
+          div.style.cssText = 'display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.55);border-radius:14px;padding:12px 14px;margin-top:8px';
+          div.innerHTML = '<div style="font-size:30px;width:44px;text-align:center">'+sk2.ic+'</div><div style="flex:1"><div style="font-weight:700;font-size:15px">'+sk2.name+'</div><div style="font-size:12px;color:#8a6a48">'+ (sk2.price ? sk2.price+' монет · +'+((sk2.mul-1)*100)+'% к заработку' : 'бесплатно') + (i===3 ? ' · ×2 по пятницам' : '') +'</div></div><button class="skinBuy" data-i="'+i+'" style="padding:8px 14px;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#FF8C00,#FF5C3C);color:#fff">' + (bought ? (i===S.skin ? 'выбрано' : 'выбрать') : (S.coins < sk2.price ? 'не хватает' : 'Купить')) + '</button>';
+          div.querySelector('.skinBuy').addEventListener('click', function(){
+            var j = parseInt(this.dataset.i,10);
+            if (S.bought.indexOf(j) >= 0) { S.skin = j; save(); applySkinUI(); return; }
+            if (S.coins < SKINS[j].price) { alert('Не хватает монет 🪶'); return; }
+            S.coins -= SKINS[j].price; S.bought.push(j); S.skin = j; save(); hud(); applySkinUI();
+            if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success');
+          });
+          list.appendChild(div);
         });
+        hud();
       }
-      function skPrice(i) { return SKINS[i].price ? SKINS[i].price + '🪙' : ''; }
 
       // ---- HUD
       var coinsEl = $('coins'), bestEl = $('best'), triesEl = $('tries'), energyEl = $('energy');
-      function hud() { coinsEl.innerHTML = S.coins; bestEl.innerHTML = S.best; triesEl.innerHTML = S.tries; energyEl.textContent = energyText(); }
+      function hud() { coinsEl.textContent = S.coins; bestEl.textContent = S.best; triesEl.textContent = S.tries; energyEl.textContent = energyText(); }
 
-      // ---- игра (та же честная механика из прошлого фикс-файла)
-      var scene = $('scene'), game = $('game'), bird = $('bird'), wing = $('wing'), ground = $('ground'), over = $('over');
+      // ---- игра
+      var scene = $('scene'), bird = $('bird'), wing = $('wing'), ground = $('ground'), over = $('over');
       var GRAV = 0.62, LIFT = -9.5, GAP = 150, PW = 54, SPAWN = 1500, PS = 2.2;
       var coins = S.coins, best = S.best, score = 0, vy = 0, pipes = [], tSpawn = 0, lastT = 0, speedMul = 1;
-      var running = false, started = false, sceneW = 0, sceneH = 0, gw = 52, bw = 40, bh = 50;
+      var running = false, started = false, sceneW = 360, sceneH = 460, gw = 52, bw = 40, bh = 50;
       var SKIN_MUL = 1;
 
-      function measure() { sceneW = scene.clientWidth || 360; sceneH = scene.clientHeight || 460; gw = ground.clientHeight || 52; }
+      function measure() { sceneW = scene.clientWidth || 360; sceneH = Math.max(scene.clientHeight, 300); gw = ground.clientHeight || 52; }
       function placeBird() { bird.style.left = Math.round(sceneW * 0.30) + 'px'; bird.style.top = Math.round(sceneH * 0.40) + 'px'; }
+
       function resetGame() {
-        score = 0; vy = 0; pipes.forEach(function (p) { p.el.remove(); }); pipes = []; tSpawn = 0;
-        over.classList.remove('show'); measure(); placeBird(); bird.classList.remove('tilt');
-        running = true; started = true; lastT = performance.now(); requestAnimationFrame(loop);
-        hud();
+        score = 0; vy = 0; pipes.forEach(function(p){ p.el.remove(); }); pipes = []; tSpawn = 0;
+        over.classList.remove('show'); bird.classList.remove('tilt');
+        measure(); placeBird();
+        running = true; started = true;
+        if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('light');
+        lastT = performance.now(); requestAnimationFrame(loop); hud();
+      }
+      function startGame() {
+        if (S.tries <= 0) { alert('Энергия кончилась ⏳\nВосстановится через 15 минут.'); return; }
+        S.tries--; save(); hud();
+        score = 0; vy = 0; pipes.forEach(function(p){ p.el.remove(); }); pipes = []; tSpawn = 0;
+        over.classList.remove('show'); bird.classList.remove('tilt');
+        measure(); placeBird(); SKIN_MUL = skinMul();
+        running = true; started = true;
+        lastT = performance.now(); requestAnimationFrame(loop);
       }
 
       function makePipe() {
@@ -293,41 +256,28 @@
       }
       function feathers() {
         if (!S.fx) return;
-        var f = document.createElement('div'); f.className='feather'; f.textContent='🪶';
-        f.style.left = (parseFloat(bird.style.left)+20)+'px'; f.style.top = (parseFloat(bird.style.top)+15)+'px';
+        var f = document.createElement('div'); f.textContent = '🪶';
+        f.style.cssText = 'position:fixed;z-index:8;pointer-events:none;font-size:16px;animation:feather 1.1s ease-out forwards;left:'+(parseFloat(bird.style.left)+20)+'px;top:'+(parseFloat(bird.style.top)+15)+'px';
         document.body.appendChild(f); setTimeout(function(){ f.remove(); }, 1200);
       }
-      function sparkAt(x,y){ if(!S.fx) return; var s=document.createElement('div'); s.className='spark'; s.style.left=x+'px'; s.style.top=y+'px'; document.body.appendChild(s); setTimeout(function(){s.remove();},900); }
       function confetti() {
         if (!S.fx) return;
-        var c = document.createElement('div'); c.className='confetti';
-        var cols = ['#FF8C00','#FFD700','#FF5C3C','#2ECC71','#FFD93D','#7a5cff'];
-        for (var i=0;i<30;i++){ var d=document.createElement('span'); d.style.cssText='position:absolute;left:'+(Math.random()*100)+'%;top:10%;width:'+(6+Math.random()*7)+'px;height:'+(8+Math.random()*10)+'px;background:'+cols[i%cols.length]+';border-radius:'+(Math.random()>.5?'50%':'2px')+';opacity:.9;animation:confFall '+(1.4+Math.random()*1.6)+'s ease-out forwards;'; c.appendChild(d); }
-        document.body.appendChild(c); setTimeout(function(){c.remove();},3000);
+        var c = document.createElement('div'); c.className = 'confetti';
+        var cols = ['#FF8C00','#FFD700','#FF5C3C','#2ECC71','#FFD93D'];
+        for (var i = 0; i < 26; i++) { var d = document.createElement('span'); d.style.cssText = 'position:absolute;left:'+(Math.random()*100)+'%;top:10%;width:'+(6+Math.random()*7)+'px;height:'+(8+Math.random()*10)+'px;background:'+cols[i%cols.length]+';border-radius:'+(Math.random()>.5?'50%':'2px')+';opacity:.9;animation:confFall '+(1.4+Math.random()*1.6)+'s ease-out forwards;'; c.appendChild(d); }
+        document.body.appendChild(c); setTimeout(function(){ c.remove(); }, 3000);
       }
-      var cfStyle = document.createElement('style'); cfStyle.textContent='@keyframes confFall{0%{transform:translateY(-60vh) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}'; document.head.appendChild(cfStyle);
+      var cfStyle = document.createElement('style'); cfStyle.textContent = '@keyframes confFall{0%{transform:translateY(-60vh) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(360deg);opacity:0}} @keyframes feather{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}100%{opacity:0;transform:translate(20px,-40px) scale(1.6) rotate(40deg)}}'; document.head.appendChild(cfStyle);
 
       function flap() {
-        if (!running) { startGame(); return; }
+        if (!running) { startGame(); return; }   // первый тап = старт + взмах
         vy = LIFT * speedMul;
-        wing.classList.add('down'); setTimeout(function(){ wing.classList.remove('down'); },80);
-        bird.classList.add('tilt'); setTimeout(function(){ bird.classList.remove('tilt'); },120);
+        wing.classList.add('down'); setTimeout(function(){ wing.classList.remove('down'); }, 80);
+        bird.classList.add('tilt'); setTimeout(function(){ bird.classList.remove('tilt'); }, 120);
         if (S.fx && WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('light');
       }
-      function startGame() {
-        if (S.tries <= 0) { alert('Энергия кончилась ⏳\nВосстановится через 15 минут (в этой витрине — по памяти телефона).'); return; }
-        S.tries--; save(); hud();
-        started = true; running = true; score = 0; vy = 0;
-        pipes.forEach(function(p){p.el.remove();}); pipes = []; tSpawn = 0;
-        over.classList.remove('show'); measure(); placeBird();
-        SKIN_MUL = skinMul();
-        lastT = performance.now(); requestAnimationFrame(loop);
-      }
-      function earn(amount) {
-        var gained = Math.round(amount * SKIN_MUL);
-        coins += gained; S.coins = coins; save(); hud();
-        sparkAt(parseFloat(bird.style.left)+20, parseFloat(bird.style.top));
-      }
+
+      function earn(amount) { var gained = Math.round(amount * SKIN_MUL); coins += gained; S.coins = coins; save(); hud(); }
       function gameOver() {
         running = false; started = false;
         if (score > best) { best = score; S.best = best; confetti(); }
@@ -347,12 +297,10 @@
         vy += GRAV * speedMul * dt;
         var top = parseFloat(bird.style.top) + vy * dt;
         bird.style.top = top + 'px';
-        if (S.mode !== 'no-pipe') {
-          tSpawn += dt*16;
-          if (tSpawn > SPAWN / speedMul) { tSpawn = 0; pipes.push(makePipe()); }
-        }
+        tSpawn += dt * 16;
+        if (tSpawn > SPAWN / speedMul) { tSpawn = 0; pipes.push(makePipe()); }
         var bx = parseFloat(bird.style.left), by = top;
-        for (var i = pipes.length-1; i>=0; i--) {
+        for (var i = pipes.length - 1; i >= 0; i--) {
           var p = pipes[i];
           p.x -= PS * speedMul * dt; p.el.style.transform = 'translateX('+p.x+'px)';
           if (!p.passed && p.x + PW < bx) { p.passed = true; score++; S.dailyPipes++; earn(1); if (S.fx) confetti(); if (S.fx && WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('medium'); }
@@ -360,21 +308,18 @@
           var gapTop = p.topH, gapBot = h - gw - (sceneH - p.topH - GAP - gw);
           var vertOK = (by > gapTop - 6) && (by + bh < gapBot + 6);
           if (inX && !vertOK) { gameOver(); return; }
-          if (p.x + PW < -60) { p.el.remove(); pipes.splice(i,1); }
+          if (p.x + PW < -60) { p.el.remove(); pipes.splice(i, 1); }
         }
         if (by + bh > h - gw || by < -8) { gameOver(); return; }
         requestAnimationFrame(loop);
       }
 
-      // ---- управление
-      $('game').addEventListener('touchstart', function(e){ e.preventDefault(); flap(); }, { passive:false });
-      $('game').addEventListener('mousedown', function(e){ e.preventDefault(); flap(); });
+      // ---- ТАП/КЛИК НА ВЕСЬ ЭКРАН (не на #game — у него была высота 0)
+      document.body.addEventListener('touchstart', function(e){ if (e.target.closest('nav.bottom, header, #settingsPanel, .over, .screen:not(#scr-game)')) return; e.preventDefault(); flap(); }, { passive:false });
+      document.body.addEventListener('mousedown', function(e){ if (e.target.closest('nav.bottom, header, #settingsPanel, .over, .screen:not(#scr-game)')) return; e.preventDefault(); flap(); });
       document.addEventListener('keydown', function(e){ if (e.code==='Space'||e.code==='ArrowUp'){ e.preventDefault(); flap(); } });
-      $('playBtn').addEventListener('click', function(){ switchScreen('game'); resetGame(); });
-      $('againBtn').addEventListener('click', resetGame);
-      $('homeBtn') && $('homeBtn').addEventListener('click', function(){ switchScreen('home'); });
 
-      // ---- вкладки
+      // ---- экраны (безопасно: querySelector, нет $('homeBtn'))
       var screens = { home:$('scr-home'), game:$('scr-game'), shop:$('scr-shop'), ref:$('scr-ref'), profile:$('scr-profile') };
       var topBtns = document.querySelectorAll('nav.top button'), botBtns = document.querySelectorAll('nav.bottom button');
       function switchScreen(name) {
@@ -383,61 +328,41 @@
         topBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.screen===name); });
         botBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.screen===name); });
         if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.selectionChanged();
-        if (name==='shop') applySkin();
-        if (name==='ref') renderRef();
-        if (name==='profile') renderDaily();
+        if (name==='shop') applySkinUI();
+        if (name==='ref') { $('refCount').textContent = S.refCount; var id = (WebApp && WebApp.initDataUnsafe && WebApp.initDataUnsafe.user && WebApp.initDataUnsafe.user.id) || 0; $('refLink').textContent = 't.me/cheddrxflip_bot?start=' + id; }
+        if (name==='profile') $('dailyPipes').textContent = S.dailyPipes;
       }
       topBtns.forEach(function(b){ b.addEventListener('click', function(){ switchScreen(b.dataset.screen); }); });
       botBtns.forEach(function(b){ b.addEventListener('click', function(){ switchScreen(b.dataset.screen); }); });
+      $('playBtn').addEventListener('click', function(){ switchScreen('game'); resetGame(); });
+      $('againBtn').addEventListener('click', resetGame);
+      $('claimBtn').addEventListener('click', function(){ switchScreen('home'); });
       $('profileBtn').addEventListener('click', function(){ switchScreen('profile'); });
       $('inviteBtn').addEventListener('click', function(){ switchScreen('ref'); });
-
-      // ---- магазин
-      document.querySelectorAll('.skin').forEach(function(el){
-        el.addEventListener('click', function(ev){
-          var i = parseInt(el.dataset.skin, 10);
-          if (S.bought.indexOf(i) >= 0) { S.skin = i; save(); applySkin(); if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success'); return; }
-          if (S.coins < SKINS[i].price) { alert('Не хватает монет 🪶'); return; }
-          S.coins -= SKINS[i].price; S.bought.push(i); S.skin = i; save(); hud(); applySkin();
-          if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success');
-        });
-      });
-
-      // ---- рефералы (витрина: локальный счётчик + ссылка с ID)
-      var MY_ID = (WebApp && WebApp.initDataUnsafe && WebApp.initDataUnsafe.user && WebApp.initDataUnsafe.user.id) || 0;
-      function renderRef() { $('refCount').textContent = S.refCount; $('refLink').textContent = 't.me/cheddrxflip_bot?start=' + MY_ID; }
       $('copyRef').addEventListener('click', function(){
         var inp = document.createElement('input'); inp.value = $('refLink').textContent; document.body.appendChild(inp); inp.select(); document.execCommand('copy'); inp.remove();
-        S.refCount++; S.coins += 1000; save(); hud(); renderRef();
+        S.refCount++; S.coins += 1000; save(); hud(); $('refCount').textContent = S.refCount;
         if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success');
-        alert('Ссылка скопирована! +1000 монет (витрина — локально).');
+        alert('Скопировано! +1000 монет (витрина — локально).');
       });
-
-      // ---- задание дня
-      function renderDaily() { $('dailyPipes').textContent = S.dailyPipes; $('claimDaily').disabled = S.dailyDone || S.dailyPipes < 20; }
       $('claimDaily').addEventListener('click', function(){
-        if (S.dailyPipes < 20 || S.dailyDone) return;
-        S.dailyDone = true; S.coins += 500; save(); hud(); renderDaily();
-        confetti(); alert('Задание дня выполнено! +500 монет 🏆');
+        if (S.dailyPipes < 20 || S.dailyDone) { alert(S.dailyPipes < 20 ? 'Ещё не 20 труб 🪶' : 'Уже забрал сегодня.'); return; }
+        S.dailyDone = true; S.coins += 500; save(); hud(); confetti(); alert('Задание дня выполнено! +500 монет 🏆');
       });
-
-      // ---- «забрать награду» после проигрыша — просто закрывает экран + монеты уже в HUD
-      $('claimBtn').addEventListener('click', function(){ switchScreen('home'); });
-
-      // ---- настройки
-      $('settingsBtn').addEventListener('click', function(){ $('setBg').value=S.bg; $('setSpeed').value=S.speed; $('settingsPanel').style.display='flex'; });
-      $('closeSettings').addEventListener('click', function(){ S.bg=$('setBg').value; S.speed=$('setSpeed').value; save(); applyTheme(); $('settingsPanel').style.display='none'; });
+      $('settingsBtn').addEventListener('click', function(){ $('setBg').value = S.bg; $('setSpeed').value = S.speed; $('settingsPanel').style.display = 'flex'; });
+      $('closeSettings').addEventListener('click', function(){ S.bg = $('setBg').value; S.speed = $('setSpeed').value; save(); applyTheme(); $('settingsPanel').style.display = 'none'; resetGame(); });
 
       // ---- фон
       var bgEl = document.querySelector('.bg');
-      for (var i=0;i<7;i++){ var c=document.createElement('div'); c.className='cloud'; c.style.top=(10+Math.random()*70)+'%'; c.style.left=(Math.random()*100)+'%'; c.style.width=(60+Math.random()*120)+'px'; c.style.height=(24+Math.random()*40)+'px'; c.style.animationDelay=(Math.random()*14)+'s'; c.style.animationDuration=(12+Math.random()*10)+'s'; bgEl.appendChild(c); }
-      var gBg=document.createElement('div'); gBg.className='glow'; gBg.style.cssText='width:220px;height:220px;left:15%;top:20%;background:#ff8fb0;animation-delay:0s;'; bgEl.appendChild(gBg);
-      var g2=document.createElement('div'); g2.className='glow'; g2.style.cssText='width:180px;height:180px;right:18%;bottom:25%;background:#ffd68a;animation-delay:3s;'; bgEl.appendChild(g2);
+      for (var i = 0; i < 7; i++) { var c = document.createElement('div'); c.className = 'cloud'; c.style.top = (10+Math.random()*70)+'%'; c.style.left = (Math.random()*100)+'%'; c.style.width = (60+Math.random()*120)+'px'; c.style.height = (24+Math.random()*40)+'px'; c.style.animationDelay = (Math.random()*14)+'s'; c.style.animationDuration = (12+Math.random()*10)+'s'; bgEl.appendChild(c); }
 
-      // ---- init
-      applyTheme(); applySkin(); hud();
+      // ---- init: безопасный, без $('homeBtn')
+      applyTheme();
+      applySkinUI();   // красит птицу + рисует магазин
+      hud();
       measure(); placeBird();
       window.addEventListener('resize', function(){ measure(); placeBird(); });
+      // первый тап запустит игру. До тапа птица висит и покачивается — НЕ падает.
     })();
   </script>
 </body>
