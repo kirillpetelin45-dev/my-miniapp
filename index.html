@@ -3,70 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Моё приложение</title>
+  <title>Кликер</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 24px 16px;
       font-family: system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
       background-color: var(--tg-theme-bg-color, #ffffff);
       color: var(--tg-theme-text-color, #000000);
-    }
-    .card {
-      border: 1px solid var(--tg-theme-hint-color, #eeeeee);
-      border-radius: 12px;
       padding: 16px;
-      margin-top: 12px;
     }
-    button {
-      margin-top: 16px;
-      width: 100%;
-      padding: 14px;
+    .score {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .score small {
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--tg-theme-hint-color, #888888);
+    }
+    .coin {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffe08a, #d99a2b 70%);
+      border: 3px solid #b0791f;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      transition: transform 0.06s ease;
+    }
+    .coin:active { transform: scale(0.92); }
+    .hint { color: var(--tg-theme-hint-color, #888888); font-size: 14px; }
+    button#reset {
+      margin-top: 8px;
+      padding: 10px 22px;
       border: none;
       border-radius: 10px;
       background-color: var(--tg-theme-button-color, #2481cc);
       color: var(--tg-theme-button-text-color, #ffffff);
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <h2>Привет!</h2>
-  <p id="who">Открой меня в Telegram</p>
-  <div class="card" id="card" style="display:none;">
-    <p><b>Имя:</b> <span id="name"></span></p>
-    <p><b>Username:</b> <span id="username"></span></p>
-  </div>
-  <button id="btn">Готово</button>
+  <div class="score"><small>монеты: </small><span id="score">0</span></div>
+  <div class="coin" id="coin">🪙</div>
+  <div class="hint">Жми на монетку</div>
+  <button id="reset">Сбросить</button>
 
   <script>
     (function () {
       var WebApp = window.Telegram.WebApp;
       WebApp.ready();
+      WebApp.expand();
 
-      var who = document.getElementById('who');
-      var card = document.getElementById('card');
-      var name = document.getElementById('name');
-      var username = document.getElementById('username');
-      var btn = document.getElementById('btn');
+      var scoreEl = document.getElementById('score');
+      var coin = document.getElementById('coin');
+      var reset = document.getElementById('reset');
+      var score = 0;
 
-      var user = WebApp.initDataUnsafe && WebApp.initDataUnsafe.user;
-      if (user) {
-        who.textContent = 'Вы вошли как:';
-        card.style.display = 'block';
-        name.textContent = user.first_name || '';
-        username.textContent = user.username || '(нет username)';
-      } else {
-        who.textContent = 'Открой меня из Telegram (не в браузере)';
+      function add(n) {
+        score += n;
+        scoreEl.textContent = score;
+        if (WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('light');
       }
 
-      btn.addEventListener('click', function () {
-        if (WebApp.HapticFeedback) {
-          WebApp.HapticFeedback.impactOccurred('light');
-        }
-        WebApp.close();
+      coin.addEventListener('click', function () { add(1); });
+      reset.addEventListener('click', function () {
+        score = 0;
+        scoreEl.textContent = score;
+        if (WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success');
+      });
+
+      // клавиша пробел — тоже клик (удобно проверять в браузере)
+      document.addEventListener('keydown', function (e) {
+        if (e.code === 'Space') { e.preventDefault(); add(1); }
       });
     })();
   </script>
