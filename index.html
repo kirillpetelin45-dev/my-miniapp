@@ -3,146 +3,157 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Листай деньги</title>
+  <title>Знакомства</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      color: var(--tg-theme-text-color, #f2f2f2);
+      color: var(--tg-theme-text-color, #fff);
       overflow: hidden; position: relative;
-      background: linear-gradient(160deg, #16103a 0%, #2b1d6e 45%, #5a2b8f 100%);
+      /* тёплый романтический фон — вечер, а не «сайт» */
+      background: linear-gradient(160deg, #2b103a 0%, #6a1f5c 45%, #c44a6a 100%);
     }
     .bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .bubble { position: absolute; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.14), rgba(255,255,255,0) 70%); animation: floatUp 9s linear infinite; }
-    @keyframes floatUp { to { transform: translateY(-110vh) scale(1.3); } }
-    .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 42px 42px; -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 40%, transparent 80%); mask-image: radial-gradient(ellipse at 50% 40%, #000 40%, transparent 80%); }
-    .bg-coin { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #ffe39a, #d99a2b 75%); opacity: .18; animation: bgCoin 11s linear infinite; }
-    @keyframes bgCoin { to { transform: translateY(-120vh) rotate(180deg); } }
+    .heart { position: absolute; font-size: 22px; opacity: .35; animation: floatUp 10s linear infinite; filter: blur(1px); }
+    @keyframes floatUp { to { transform: translateY(-115vh) scale(1.4) rotate(20deg); opacity: 0; } }
+    .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 46px 46px; -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 35%, transparent 80%); mask-image: radial-gradient(ellipse at 50% 45%, #000 35%, transparent 80%); }
+    .glow { position: absolute; border-radius: 50%; filter: blur(40px); opacity: .3; pointer-events: none; }
 
-    .app { position: relative; z-index: 1; height: 100vh; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(22,16,58,.6) 0%, rgba(22,16,58,.2) 60%, rgba(22,16,58,.85) 100%); }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .app { position: relative; z-index: 1; height: 100vh; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(43,16,58,.55) 0%, rgba(43,16,58,.15) 55%, rgba(43,16,58,.75) 100%); }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; border-bottom: 1px solid rgba(255,255,255,.1); }
     .logo { font-weight: 800; font-size: 19px; letter-spacing: .5px; }
-    .logo span { color: #f5c97a; }
+    .logo span { background: linear-gradient(135deg,#ff9fb8,#ffd68a); -webkit-background-clip: text; background-clip: text; color: transparent; }
     header button { background: none; border: none; font-size: 18px; cursor: pointer; color: #fff; }
 
-    nav.top { display: flex; gap: 6px; padding: 6px 14px 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
-    nav.top button { flex: 1; padding: 9px 0; border: none; border-radius: 10px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.75); font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; }
-    nav.top button.active { background: rgba(245,201,122,.22); color: #ffe3a8; }
+    nav.top { display: flex; gap: 6px; padding: 6px 14px 10px; border-bottom: 1px solid rgba(255,255,255,.07); }
+    nav.top button { flex: 1; padding: 9px 0; border: none; border-radius: 10px; background: rgba(255,255,255,.09); color: rgba(255,255,255,.78); font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; }
+    nav.top button.active { background: rgba(255,159,184,.25); color: #ffd6c4; }
 
-    main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 14px 16px calc(64px + 12px); gap: 12px; }
+    main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 14px 14px calc(70px + 12px); gap: 12px; }
     .screen { display: none; width: 100%; max-width: 380px; text-align: center; }
     .screen.active { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 
-    .balance { font-size: 44px; font-weight: 800; letter-spacing: -1px; }
-    .balance small { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.6); }
-    .balance.flash { color: #ffe3a8; }
+    .counts { display: flex; gap: 18px; font-size: 13px; color: rgba(255,255,255,.8); font-weight: 600; }
+    .counts b { font-size: 16px; }
+    .counts .like b { color: #ff9fb8; }
+    .counts .skip b { color: #b8c4ff; }
 
-    /* ВЕРТИКАЛЬНАЯ купюра 150 x 230 */
-    .bill-wrap { position: relative; width: 150px; height: 230px; perspective: 700px; }
-    .bill {
-      position: absolute; inset: 0; border-radius: 8px; padding: 12px 10px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      user-select: none; -webkit-user-select: none; cursor: grab;
-      box-shadow: 0 14px 34px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.35);
-      transition: background .3s, border-color .3s, transform .35s cubic-bezier(.2,.7,.2,1);
-      /* «бумага» банкноты: тёплый светлый фон + печать поверх */
-      background: linear-gradient(180deg, #fbf6e6 0%, #efe3c8 100%);
-      border: 2px solid #b9ad8a;
-      color: #3a3120;
+    /* карточка — как в дейтинг-аппе */
+    .card-wrap { position: relative; width: 100%; max-width: 340px; height: 430px; perspective: 700px; }
+    .card {
+      position: absolute; inset: 0; border-radius: 20px; overflow: hidden;
+      background: linear-gradient(170deg, #3a204a 0%, #5f2b58 60%, #a84a6a 100%);
+      box-shadow: 0 18px 44px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12);
+      display: flex; flex-direction: column;
+      user-select: none; -webkit-user-select: none;
+      transition: transform .35s cubic-bezier(.2,.7,.2,1), opacity .3s;
+      cursor: grab;
     }
-    .bill.grabbing { cursor: grabbing; }
-    .bill .edge { position: absolute; inset: 3px; border: 1px dashed rgba(120,95,50,.35); border-radius: 5px; pointer-events: none; }
-    .bill .corner { position: absolute; width: 18px; height: 18px; border-color: rgba(120,95,50,.55); border-style: solid; pointer-events: none; }
-    .bill .corner.tl { top: 6px; left: 6px; border-width: 1px 0 0 1px; }
-    .bill .corner.tr { top: 6px; right: 6px; border-width: 1px 1px 0 0; }
-    .bill .corner.bl { bottom: 6px; left: 6px; border-width: 0 0 1px 1px; }
-    .bill .corner.br { bottom: 6px; right: 6px; border-width: 0 1px 1px 0; }
+    .card.grabbing { cursor: grabbing; }
+    .card.swipe-right { transform: translateX(110vw) rotate(8deg); opacity: 0; }
+    .card.swipe-left { transform: translateX(-110vw) rotate(-8deg); opacity: 0; }
+    .card .photo {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      font-size: 96px; font-weight: 800; line-height: 1;
+      /* аватар-буква: у каждого профиля свой цвет */
+      background: var(--ava, #7a3f7a); color: #fff; text-shadow: 0 4px 14px rgba(0,0,0,.4);
+    }
+    .card .info { padding: 14px 16px 16px; text-align: left; }
+    .card .info .name { font-size: 22px; font-weight: 800; letter-spacing: -.5px; }
+    .card .info .name .age { font-size: 16px; font-weight: 500; color: rgba(255,255,255,.75); margin-left: 6px; }
+    .card .info .city { font-size: 13px; color: rgba(255,255,255,.7); margin-top: 2px; }
+    .card .info .bio { font-size: 13px; color: rgba(255,255,255,.85); margin-top: 8px; line-height: 1.45; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tags span { font-size: 11px; font-weight: 600; padding: 5px 11px; border-radius: 20px; background: rgba(255,255,255,.13); color: #ffe3d0; border: 1px solid rgba(255,255,255,.14); }
+    .card .badge { position: absolute; top: 14px; right: 14px; font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 5px 10px; border-radius: 14px; background: rgba(0,0,0,.35); color: #ffd6c4; backdrop-filter: blur(4px); }
 
-    .bill .head { text-align: center; }
-    .bill .bank { font-size: 9px; letter-spacing: 2px; font-weight: 700; color: #6b5a38; text-transform: uppercase; }
-    .bill .bank small { display:block; font-size: 8px; letter-spacing: 1px; color: #8a7a50; margin-top: 1px; }
+    /* нижние кнопки + дуга */
+    .actions { display: flex; gap: 26px; margin-top: 6px; }
+    .actions button {
+      width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer;
+      font-size: 26px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,.4); transition: transform .12s, filter .15s;
+    }
+    .actions #skipBtn { background: rgba(255,255,255,.14); color: #c6d0ff; border: 1px solid rgba(255,255,255,.16); }
+    .actions #likeBtn { background: linear-gradient(135deg,#ff8fb0,#ff6a8a); color: #fff; }
+    .actions button:active { transform: scale(.88); }
+    .arc { margin-top: 12px; font-size: 34px; opacity: .5; letter-spacing: 2px; filter: blur(.5px); }
 
-    .bill .mid { text-align: center; }
-    .bill .big { font-size: 42px; font-weight: 900; line-height: 1; color: #2c2414; }
-    .bill .words { font-size: 9px; letter-spacing: .5px; color: #7a6a48; margin-top: 4px; font-weight: 600; }
+    .liked-list { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .liked { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px 14px; text-align: left; }
+    .liked .n { font-weight: 700; font-size: 15px; }
+    .liked .t { font-size: 12px; color: rgba(255,255,255,.65); margin-top: 2px; }
+    .empty { color: rgba(255,255,255,.55); font-size: 14px; padding: 24px 0; }
 
-    .bill .foot { text-align: center; font-size: 8px; color: #8a7a50; letter-spacing: .5px; }
-    .bill .serial { font-family: 'Courier New', monospace; letter-spacing: 1px; }
-
-    .bill .hint { position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); font-size: 11px; color: rgba(255,255,255,.6); white-space: nowrap; }
-    .bill .arrow { display: block; font-size: 18px; line-height: 1; margin-bottom: 2px; animation: bob 1.2s ease infinite; }
-    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-
-    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 340px; }
-    .stat { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 16px 12px; }
-    .stat .v { font-size: 28px; font-weight: 800; color: #ffe3a8; }
-    .stat .l { font-size: 12px; color: rgba(255,255,255,.6); margin-top: 2px; }
-    button.btn { padding: 13px 26px; border: none; border-radius: 12px; background: linear-gradient(135deg,#4f7cff,#8a5cff); color:#fff; font-size:15px; font-weight:700; cursor:pointer; box-shadow: 0 6px 18px rgba(79,124,255,.4); }
-    button.btn:active { transform: scale(.96); }
-
-    nav.bottom { position: fixed; left:0; right:0; bottom:0; display:flex; justify-content:space-around; align-items:center; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: rgba(22,16,58,.82); backdrop-filter: blur(10px); border-top: 1px solid rgba(255,255,255,.08); z-index: 5; }
+    nav.bottom { position: fixed; left:0; right:0; bottom:0; display:flex; justify-content:space-around; align-items:center; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: rgba(43,16,58,.8); backdrop-filter: blur(10px); border-top: 1px solid rgba(255,255,255,.1); z-index: 5; }
     nav.bottom button { flex:0 0 auto; width:56px; height:42px; border:none; background:transparent; color:rgba(255,255,255,.55); font-size:11px; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:.15s; }
     nav.bottom button .ic { font-size:20px; line-height:1; }
-    nav.bottom button.active { color:#ffe3a8; }
+    nav.bottom button.active { color:#ffd6c4; }
   </style>
 </head>
 <body>
-  <div class="bg" aria-hidden="true"><div class="grid"></div></div>
+  <div class="bg" aria-hidden="true">
+    <div class="grid"></div>
+  </div>
 
   <div class="app" id="app">
     <header>
-      <div class="logo">💸 <span>Листай</span></div>
+      <div class="logo">💞 <span>Знакомства</span></div>
       <div class="right"><button id="topHome">🏠</button><button id="topMore">⋯</button></div>
     </header>
     <nav class="top" id="topNav">
-      <button data-screen="swipe" class="active">Листай</button>
-      <button data-screen="stats">Рекорд</button>
+      <button data-screen="dating" class="active">Знакомства</button>
+      <button data-screen="liked">Мне нравится</button>
       <button data-screen="about">Ещё</button>
     </nav>
 
     <main>
-      <section class="screen active" id="scr-swipe">
-        <div class="balance"><small>накопил </small><span id="total">0</span> ₽</div>
-        <div class="bill-wrap">
-          <div class="bill" id="bill">
-            <div class="edge"></div>
-            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-            <div class="head"><div class="bank">Банк России <small>· билет банка россии</small></div></div>
-            <div class="mid">
-              <div class="big" id="big">10</div>
-              <div class="words" id="words">десять рублей</div>
+      <section class="screen active" id="scr-dating">
+        <div class="counts">
+          <span class="like">❤️ <b id="likeCount">0</b></span>
+          <span class="skip">✕ <b id="skipCount">0</b></span>
+        </div>
+
+        <div class="card-wrap">
+          <div class="card" id="card">
+            <div class="badge" id="badge">онлайн</div>
+            <div class="photo" id="photo">А</div>
+            <div class="info">
+              <div class="name"><span id="pName">Аня</span> <span class="age" id="pAge">24</span></div>
+              <div class="city" id="pCity">Екатеринбург</div>
+              <div class="bio" id="pBio">Люблю кофе и поздние прогулки. Ищу, с кем молчать уютно.</div>
+              <div class="tags" id="pTags"></div>
             </div>
-            <div class="foot">
-              <div class="serial" id="serial">№ АБ 1234567</div>
-              <div style="margin-top:2px">2026 · <span id="denomL">10</span> ₽</div>
-            </div>
-            <div class="hint"><span class="arrow">▲</span>листай вверх</div>
           </div>
         </div>
-        <div style="color:rgba(255,255,255,.6);font-size:12px">Палец на низ купюры — и веди вверх, вдоль неё. Быстро, много раз.</div>
+
+        <div class="actions">
+          <button id="skipBtn">✕</button>
+          <button id="likeBtn">❤️</button>
+        </div>
+        <div class="arc">◡</div>
       </section>
 
-      <section class="screen" id="scr-stats">
-        <div class="balance"><small>всего </small><span id="stTotal">0</span> ₽</div>
-        <div class="stat-grid">
-          <div class="stat"><div class="v" id="stBest">0</div><div class="l">рекорд</div></div>
-          <div class="stat"><div class="v" id="stSwipes">0</div><div class="l">свайпов</div></div>
-        </div>
-        <button class="btn" id="resetBtn">Сбросить счёт</button>
+      <section class="screen" id="scr-liked">
+        <div class="counts"><span class="like">❤️ <b id="likedN">0</b> нравится</span></div>
+        <div class="liked-list" id="likedList"></div>
       </section>
 
       <section class="screen" id="scr-about">
-        <div style="font-size:44px">💰</div>
-        <div style="font-weight:700;font-size:17px">Листай деньги</div>
-        <div style="color:rgba(255,255,255,.65);font-size:13px;max-width:290px;line-height:1.5">Настоящие купюры, вертикально. Чем больше налистал — тем крупнее банкнота: 10 → 50 → 100 → 500 → 1000.</div>
+        <div style="font-size:46px">🌙</div>
+        <div style="font-weight:700;font-size:17px">Тёплые знакомства</div>
+        <div style="color:rgba(255,255,255,.7);font-size:13px;max-width:290px;line-height:1.55">
+          Листай карточки, как в приложениях знакомств. Вправо — нравится, влево — пропустить. Романтика — в фоне: вечерний градиент, плавающие сердечки, мягкая подсветка.
+        </div>
+        <div style="color:rgba(255,255,255,.5);font-size:12px;margin-top:6px">Пока это витрина с примерами анкет — без реальных людей и без сервера.</div>
       </section>
     </main>
 
     <nav class="bottom">
-      <button data-screen="swipe" class="active"><span class="ic">💸</span>Листай</button>
-      <button data-screen="stats"><span class="ic">🏆</span>Рекорд</button>
+      <button data-screen="dating" class="active"><span class="ic">💞</span>Лента</button>
+      <button data-screen="liked"><span class="ic">❤️</span>Нравится</button>
       <button data-screen="about"><span class="ic">⚙️</span>Ещё</button>
     </nav>
   </div>
@@ -150,81 +161,105 @@
   <script>
     (function () {
       var WebApp = window.Telegram && window.Telegram.WebApp;
-      if (WebApp) { WebApp.ready(); WebApp.expand(); }
-
-      var totalEl = document.getElementById('total');
-      var bill = document.getElementById('bill');
-      var bigEl = document.getElementById('big');
-      var wordsEl = document.getElementById('words');
-      var serialEl = document.getElementById('serial');
-      var denomLEl = document.getElementById('denomL');
-
-      var TIERS = [ [0,10], [100,50], [1000,100], [10000,500], [100000,1000] ];
-      var WORDS = { 10: 'десять рублей', 50: 'пятьдесят рублей', 100: 'сто рублей', 500: 'пятьсот рублей', 1000: 'тысяча рублей' };
-      var BILL_COLOR = { 10: '#e7ddb8', 50: '#d8c6ee', 100: '#bcd6ec', 500: '#f0c9a8', 1000: '#e8c28a' };
-      var BILL_EDGE = { 10: '#a89a66', 50: '#9a7fc4', 100: '#7aa8c4', 500: '#c98a5a', 1000: '#b0791f' };
-      var BANK_TINT = { 10: '#8a7a48', 50: '#9a7fc4', 100: '#5f94b8', 500: '#b87a3c', 1000: '#a06a20' };
-
-      var total = 0, best = 0, swipes = 0, shown = 0;
-
-      function tierFor(sum) { var t = 10; for (var i = 0; i < TIERS.length; i++) if (sum >= TIERS[i][0]) t = TIERS[i][1]; return t; }
-      function fmt(n) { return n.toLocaleString('ru-RU'); }
-
-      function renderBill() {
-        var t = tierFor(total);
-        bigEl.textContent = t; denomLEl.textContent = t;
-        wordsEl.textContent = WORDS[t];
-        // серия меняется от номинала — чтобы выглядело «другой купюрой»
-        var ser = { 10: 'АБ', 50: 'ВГ', 100: 'ДЕ', 500: 'ЖЗ', 1000: 'КЛ' }[t];
-        var num = 100000 + (t * 7919) % 900000;
-        serialEl.textContent = '№ ' + ser + ' ' + num;
-        bill.style.background = 'linear-gradient(180deg, #fbf6e6 0%, ' + BILL_COLOR[t] + ' 100%)';
-        bill.style.borderColor = BILL_EDGE[t];
-        bill.style.color = BANK_TINT[t];
+      if (WebApp) {
+        WebApp.ready();
+        WebApp.expand();
+        try { WebApp.disableVerticalSwipes && WebApp.disableVerticalSwipes(); } catch (e) {}
+        // чтобы свайп карточки не сворачивал Mini App вниз (docs.telegram-mini-apps.com/platform/swipe-behavior)
       }
-      function setTotal(n) {
-        total = n;
-        if (n > best) best = n;
-        totalEl.classList.remove('flash'); void totalEl.offsetWidth; totalEl.classList.add('flash');
+
+      // ---- примеры анкет (как у сайтов знакомств: имя, возраст, город, био, теги, цвет аватара)
+      var PROFILES = [
+        { n: 'Аня', a: 24, c: 'Екатеринбург', b: 'Люблю кофе и поздние прогулки. Ищу, с кем молчать уютно.', t: ['кофе', 'прогулки', 'джаз'], v: '#7a3f7a', badge: 'онлайн' },
+        { n: 'Дима', a: 27, c: 'Пермь', b: 'Фотографирую города и варю какао. Пиши, если любишь закаты.', t: ['фото', 'закаты', 'какао'], v: '#8a5c3f', badge: 'был 5 мин назад' },
+        { n: 'Кира', a: 22, c: 'Казань', b: 'Танцы, ночные поезда и стихи на полях. Смеюсь громко.', t: ['танцы', 'поезда', 'стихи'], v: '#3f6a8a', badge: 'онлайн' },
+        { n: 'Марат', a: 29, c: 'Уфа', b: 'Гитара, горы, плов по выходным. Ищу компанию в поход.', t: ['гитара', 'горы', 'плов'], v: '#5f8a3f', badge: 'был час назад' },
+        { n: 'Яра', a: 25, c: 'Тюмень', b: 'Рисую стикеры и собираю винил. Верю в случайные встречи.', t: ['рисунок', 'винил', 'кино'], v: '#a83f6a', badge: 'онлайн' },
+        { n: 'Тим', a: 26, c: 'Ижевск', b: 'Катаюсь на доске, чиню старые часы. Пахну деревом и смолой.', t: ['скейт', 'часы', 'лес'], v: '#3f8a7a', badge: 'был вчера' }
+      ];
+
+      var card = document.getElementById('card');
+      var photo = document.getElementById('photo');
+      var pName = document.getElementById('pName'), pAge = document.getElementById('pAge'), pCity = document.getElementById('pCity'), pBio = document.getElementById('pBio'), pTags = document.getElementById('pTags'), badge = document.getElementById('badge');
+      var likeCount = document.getElementById('likeCount'), skipCount = document.getElementById('skipCount'), likedN = document.getElementById('likedN'), likedList = document.getElementById('likedList');
+
+      var idx = 0, likes = 0, skips = 0, likedNames = [];
+
+      function renderCard() {
+        var p = PROFILES[idx % PROFILES.length];
+        photo.textContent = p.n[0]; // аватар-буква
+        photo.style.background = p.v;
+        pName.textContent = p.n; pAge.textContent = p.a; pCity.textContent = p.c; pBio.textContent = p.b;
+        badge.textContent = p.badge;
+        pTags.innerHTML = '';
+        p.t.forEach(function (tag) { var s = document.createElement('span'); s.textContent = tag; pTags.appendChild(s); });
+        card.classList.remove('swipe-right', 'swipe-left');
+        void card.offsetWidth; // перезапуск перехода
+      }
+
+      function doLike() {
+        var p = PROFILES[idx % PROFILES.length];
+        likes++; likedNames.push(p.n + ', ' + p.a + ' · ' + p.c);
+        likeCount.textContent = likes; likedN.textContent = likes;
+        card.classList.add('swipe-right');
+        if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('medium');
+        renderFlash();
+        next();
+      }
+      function doSkip() {
+        skips++; skipCount.textContent = skips;
+        card.classList.add('swipe-left');
         if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('light');
-        renderBill();
-        if (document.getElementById('scr-stats').classList.contains('active')) renderStats();
-        animateTo(n);
+        next();
       }
-      function animateTo(target) {
-        clearInterval(animateTo.t);
-        var from = shown, steps = 8, i = 0, step = (target - from) / steps;
-        animateTo.t = setInterval(function () {
-          shown = Math.round(from + step * i);
-          totalEl.lastChild.textContent = fmt(shown);
-          if (++i >= steps) { shown = target; totalEl.lastChild.textContent = fmt(target); clearInterval(animateTo.t); }
-        }, 25);
+      function next() {
+        setTimeout(function () { idx++; renderCard(); }, 340);
       }
+      function renderFlash() { likeCount.classList.remove('flash'); void likeCount.offsetWidth; likeCount.classList.add('flash'); }
 
-      // ---- свайп ВВЕРХ по вертикальной купюре
-      var startY = null, startX = null, MIN = 30;
-      function pd(e) { var p = e.touches ? e.touches[0] : e; startY = p.clientY; startX = p.clientX; bill.classList.add('grabbing'); if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('soft'); }
-      function pm(e) { if (startY === null) return; if (e.touches) e.preventDefault(); }
-      function pu(e) {
-        if (startY === null) { bill.classList.remove('grabbing'); return; }
-        var p = e.changedTouches ? e.changedTouches[0] : e;
-        var dy = startY - p.clientY, dx = Math.abs(p.clientX - startX);
-        if (dy > MIN && dy > dx * 0.6) { var add = 10 + Math.min(15, Math.floor(dy / 12)); swipes++; setTotal(total + add); }
-        startY = null; bill.classList.remove('grabbing');
+      // ---- свайп карточки (вправо/влево — как в дейтинг-аппах)
+      var startX = null, startY = null, TH = 50;
+      function pd(e) {
+        var p = e.touches ? e.touches[0] : e; startX = p.clientX; startY = p.clientY;
+        card.classList.add('grabbing');
+        if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('soft');
       }
-      bill.addEventListener('touchstart', pd, { passive: true });
-      bill.addEventListener('touchmove', pm, { passive: false });
-      bill.addEventListener('touchend', pu);
-      bill.addEventListener('mousedown', function (e) { startY = e.clientY; startX = e.clientX; bill.classList.add('grabbing'); });
+      function pu(e) {
+        if (startX === null) { card.classList.remove('grabbing'); return; }
+        var p = e.changedTouches ? e.changedTouches[0] : e;
+        var dx = p.clientX - startX, dy = Math.abs(p.clientY - startY);
+        if (dx > TH && dx > dy * 0.5) doLike();
+        else if (dx < -TH && dx > dy * 0.5) doSkip();
+        startX = null; card.classList.remove('grabbing');
+      }
+      card.addEventListener('touchstart', pd, { passive: true });
+      card.addEventListener('touchend', pu);
+      card.addEventListener('mousedown', function (e) { startX = e.clientX; startY = e.clientY; card.classList.add('grabbing'); });
       window.addEventListener('mouseup', function (e) {
-        if (startY === null) return;
-        var dy = startY - e.clientY, dx = Math.abs(e.clientX - startX);
-        if (dy > MIN && dy > dx * 0.6) { var add = 10 + Math.min(15, Math.floor(dy / 12)); swipes++; setTotal(total + add); }
-        startY = null; bill.classList.remove('grabbing');
+        if (startX === null) return;
+        var dx = e.clientX - startX, dy = Math.abs(e.clientY - startY);
+        if (dx > TH && dx > dy * 0.5) doLike(); else if (dx < -TH && dx > dy * 0.5) doSkip();
+        startX = null; card.classList.remove('grabbing');
       });
+      document.getElementById('skipBtn').addEventListener('click', doSkip);
+      document.getElementById('likeBtn').addEventListener('click', doLike);
+
+      // ---- «Мне нравится»: список тех, кого лайкнул
+      function renderLiked() {
+        likedList.innerHTML = '';
+        if (likedNames.length === 0) {
+          var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Пока никого. Листай вправо — ❤️';
+          likedList.appendChild(e); return;
+        }
+        likedNames.forEach(function (n) {
+          var d = document.createElement('div'); d.className = 'liked';
+          d.innerHTML = '<div class="n">❤️ ' + n + '</div><div class="t">взаимно — пока нет (это витрина)</div>';
+          likedList.appendChild(d);
+        });
+      }
 
       // ---- вкладки
-      var screens = { swipe: document.getElementById('scr-swipe'), stats: document.getElementById('scr-stats'), about: document.getElementById('scr-about') };
+      var screens = { dating: document.getElementById('scr-dating'), liked: document.getElementById('scr-liked'), about: document.getElementById('scr-about') };
       var topBtns = document.querySelectorAll('nav.top button'), botBtns = document.querySelectorAll('nav.bottom button');
       function switchScreen(name) {
         for (var k in screens) screens[k].classList.remove('active');
@@ -232,30 +267,36 @@
         topBtns.forEach(function (b) { b.classList.toggle('active', b.dataset.screen === name); });
         botBtns.forEach(function (b) { b.classList.toggle('active', b.dataset.screen === name); });
         if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.selectionChanged();
-        if (name === 'stats') renderStats();
+        if (name === 'liked') renderLiked();
       }
       topBtns.forEach(function (b) { b.addEventListener('click', function () { switchScreen(b.dataset.screen); }); });
       botBtns.forEach(function (b) { b.addEventListener('click', function () { switchScreen(b.dataset.screen); }); });
-      document.getElementById('topHome').addEventListener('click', function () { switchScreen('swipe'); });
+      document.getElementById('topHome').addEventListener('click', function () { switchScreen('dating'); });
       document.getElementById('topMore').addEventListener('click', function () { switchScreen('about'); });
-      function renderStats() { document.getElementById('stTotal').textContent = fmt(total); document.getElementById('stBest').textContent = fmt(best); document.getElementById('stSwipes').textContent = swipes; }
-      document.getElementById('resetBtn').addEventListener('click', function () { total = 0; renderBill(); renderStats(); animateTo(0); if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success'); });
 
-      // ---- фон
+      // ---- фон: сердечки + свечение
       var bg = document.querySelector('.bg');
-      for (var i = 0; i < 8; i++) {
-        var b = document.createElement('div'); b.className = 'bubble';
-        b.style.left = (Math.random()*100)+'%'; b.style.top = (30+Math.random()*70)+'%';
-        b.style.width = (40+Math.random()*120)+'px'; b.style.height = b.style.width;
-        b.style.animationDelay = (Math.random()*9)+'s'; b.style.animationDuration = (8+Math.random()*5)+'s';
-        bg.appendChild(b);
+      var HEARTS = ['💗','💕','🌙','✨','💞','●'];
+      for (var i = 0; i < 10; i++) {
+        var h = document.createElement('div'); h.className = 'heart';
+        h.textContent = HEARTS[i % HEARTS.length];
+        h.style.left = (Math.random() * 100) + '%';
+        h.style.top = (20 + Math.random() * 80) + '%';
+        h.style.fontSize = (14 + Math.random() * 26) + 'px';
+        h.style.animationDelay = (Math.random() * 10) + 's';
+        h.style.animationDuration = (9 + Math.random() * 6) + 's';
+        bg.appendChild(h);
       }
-      for (var j = 0; j < 5; j++) {
-        var c = document.createElement('div'); c.className = 'bg-coin';
-        c.style.left = (Math.random()*100)+'%'; c.style.top = (20+Math.random()*80)+'%';
-        c.style.animationDelay = (Math.random()*11)+'s'; bg.appendChild(c);
+      for (var j = 0; j < 3; j++) {
+        var g = document.createElement('div'); g.className = 'glow';
+        g.style.width = (160 + Math.random() * 220) + 'px'; g.style.height = g.style.width;
+        g.style.left = (Math.random() * 100) + '%'; g.style.top = (Math.random() * 100) + '%';
+        g.style.background = j === 0 ? '#ff8fb0' : (j === 1 ? '#c44a6a' : '#ffd68a');
+        g.style.animationDelay = (Math.random() * 4) + 's';
+        bg.appendChild(g);
       }
-      renderBill();
+
+      renderCard();
     })();
   </script>
 </body>
