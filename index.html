@@ -38,14 +38,13 @@
     .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; overflow-y: auto; }
     .screen.active { display: flex; }
 
-    /* главный экран: число-совпадение */
     .match { font-size: 64px; font-weight: 900; letter-spacing: -2px; line-height: 1; color: #5a3a1a; }
     body.dark .match { color: #fff; }
     .match small { font-size: 18px; font-weight: 600; color: #8a5a2a; display: block; margin-top: 4px; }
     body.dark .match small { color: rgba(255,255,255,.8); }
     .with { font-size: 15px; font-weight: 600; color: #6b4a30; }
     body.dark .with { color: rgba(255,255,255,.85); }
-    .coin { font-size: 30px; margin-top: 4px; }
+    .coin { font-size: 40px; margin-top: 4px; }
     .fact { margin-top: 6px; font-size: 15px; color: #5a3a1a; background: rgba(255,255,255,.55); border-radius: 14px; padding: 12px 16px; max-width: 320px; line-height: 1.45; font-weight: 600; }
     body.dark .fact { background: rgba(255,255,255,.1); color: #ffe3a8; }
     .fact .emo { font-size: 26px; display:block; margin-bottom:4px; }
@@ -93,26 +92,23 @@
     </nav>
 
     <main>
-      <!-- МЫ: число + совпадение + поспорить -->
       <section class="screen active" id="scr-home">
         <div class="match"><small>совместимость с</small><span id="pct">73</span>%</div>
         <div class="with" id="withLine">с @другом</div>
         <div class="coin" id="coinEmoji">🪙</div>
-        <div class="fact" id="fact"><span class="emo">💀</span><span id="factText">оба не спите в 2:13</span></div>
+        <div class="fact" id="fact"><span class="emo" id="factEmo">💀</span><span id="factText">оба не спите в 2:13</span></div>
         <button class="big play" id="dareBtn">Поспорить с другом</button>
         <button class="big ghost" id="shareBtn">Поделиться числом</button>
         <div class="streak" id="streakLine">🔥 3 дня подряд — число закрепилось</div>
       </section>
 
-      <!-- КАК ЭТО -->
       <section class="screen" id="scr-how">
         <div style="font-size:46px">🎯</div>
         <div style="font-weight:800;font-size:19px;color:#5a3a1a;line-height:1.4">Как это работает</div>
         <div style="color:#6b4a30;font-size:14px;max-width:300px;line-height:1.55">Открой — увидишь процент совместимости с другом. Число чуть меняется каждый день (от даты и времени захода). Заходи несколько дней подряд — число «закрепляется». А кнопка «Поспорить» кидает другу карточку с твоим числом — пусть побьёт.</div>
-        <div style="color:#8a5a2a;font-size:12px;margin-top:6px">Все считают на телефоне, без регистрации. Сервер не нужен, пока не захочешь настоящий топ друзей.</div>
+        <div style="color:#8a5a2a;font-size:12px;margin-top:6px">Всё считается на телефоне, без регистрации. Сервер не нужен, пока не захочешь настоящий топ друзей.</div>
       </section>
 
-      <!-- ЕЩЁ -->
       <section class="screen" id="scr-about">
         <div style="font-size:46px">🌞</div>
         <div style="font-weight:800;font-size:19px;color:#5a3a1a">Тёплая совместимость</div>
@@ -137,51 +133,42 @@
 
   <script>
     (function () {
+      // ---- данные пользователя: из Telegram (внутри) / «гость» (в браузере). Без сервера.
       var WebApp = window.Telegram && window.Telegram.WebApp;
       if (WebApp) { WebApp.ready(); WebApp.expand(); }
       var $ = function (id) { return document.getElementById(id); };
 
-      // ---- данные: из Telegram (внутри) / «гость» (в браузере). Сервер не нужен.
       var me = null;
       try { me = WebApp && WebApp.initDataUnsafe && WebApp.initDataUnsafe.user; } catch (e) {}
-      var myId   = me && me.id ? me.id : 0;
+      var myId = me && me.id ? me.id : 0;
       var myName = (me && me.first_name) ? me.first_name : 'Гость';
       var myUser = (me && me.username) ? '@' + me.username : 'без ника';
 
-      // «друг» по ссылке ?start=ID — увижу его, когда открою по его ссылке.
       var friendId = 0, friendName = 'другом';
-      try {
-        var q = new URLSearchParams(window.location.search);
-        var sid = q.get('start');
-        if (sid) { friendId = parseInt(sid, 10) || 0; }
-      } catch (e) {}
-      // если открыли по своей же ссылке / без start — «друг» = «с собой» (для теста)
+      try { var q = new URLSearchParams(window.location.search); var sid = q.get('start'); if (sid) { friendId = parseInt(sid, 10) || 0; } } catch (e) {}
       var withSelf = (friendId === 0 || friendId === myId);
 
-      // ---- сохранение (streak, закрепление — на устройстве)
       var S = { streak:0, lastDay:'', locked:null, bg:'auto' };
       try { var saved = JSON.parse(localStorage.getItem('matchy') || '{}'); for (var k in saved) S[k] = saved[k]; } catch (e) {}
       function save() { try { localStorage.setItem('matchy', JSON.stringify(S)); } catch (e) {} }
       function today() { var d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
       var td = today();
-      if (S.lastDay === td) { /* уже заходил сегодня — streak не растёт */ }
-      else if (S.lastDay && new Date(S.lastDay).getTime() + 86400000 > new Date(td).getTime()) { S.streak++; S.lastDay = td; save(); }  // подряд
-      else { S.streak = 1; S.lastDay = td; save(); }  // пропуск — сброс
+      if (S.lastDay === td) { /* streak не растёт */ }
+      else if (S.lastDay && (new Date(S.lastDay).getTime() + 86400000) > new Date(td).getTime()) { S.streak++; S.lastDay = td; save(); }
+      else { S.streak = 1; S.lastDay = td; save(); }
 
-      // ---- число: стабильный псевдослучайный % от пары (id) + день (дрейф) + «закреп»
-      function hash(a, b, daySeed) {
+      // детерминированный hash от пары id + день (дрейф) — «число живёт»
+      function hashPair(a, b, daySeed) {
         var s = String(Math.min(a,b)) + ':' + String(Math.max(a,b)) + ':' + daySeed;
         var h = 2166136261;
-        for (var i=0;i<s.length;i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-        return (h % 10000) / 100;   // 0..99.99
+        for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+        return (h % 10000) / 100;
       }
-      var daySeed = Math.floor(Date.now() / 86400000);   // меняется раз в день — «число живёт»
-      var base = hash(myId || 1, friendId || 1, daySeed);
-      // если «закреплено» (3+ дня подряд) — держим вчерашнее, не дрейфуем
+      var daySeed = Math.floor(Date.now() / 86400000);
+      var base = hashPair(myId || 1, friendId || 1, daySeed);
       var pct = (S.locked !== null && S.streak >= 3) ? S.locked : Math.round(base * 100) / 100;
       if (S.streak >= 3 && S.locked === null) { S.locked = pct; save(); }
 
-      // ---- «совпадение» — 12 смешных, выбирается от пары (стабильно, не рандом на клик)
       var FACTS = [
         { e:'💀', t:'оба не спите в 2:13' },
         { e:'☕', t:'одинаково пьёте кофе — до дна' },
@@ -196,58 +183,82 @@
         { e:'🚇', t:'оба опаздываете одинаково — на 7 минут' },
         { e:'🔥', t:'оба отвечаете «ок» и пропадаете на час' }
       ];
-      var fi = Math.abs(hash(myId||1, friendId||1, 99)) % FACTS.length;
 
-      // ---- экран
       var DARK = false;
       function applyTheme() { var autoDark = (WebApp && WebApp.colorScheme === 'dark') || (!WebApp && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); DARK = (S.bg === 'dark') || (S.bg === 'auto' && autoDark); document.body.classList.toggle('dark', DARK); }
       if (WebApp) WebApp.onEvent && WebApp.onEvent('themeChanged', applyTheme);
 
-      $('pct').textContent = pct;
-      $('withLine').textContent = withSelf ? ('с ' + (myName === 'Гость' ? 'собой' : myName)) : ('с ' + friendName);
-      $('streak').textContent = S.streak;
-      $('streakLine').textContent = S.streak >= 3 ? '🔥 ' + S.streak + ' дня подряд — число закрепилось' : ('🔥 заходи ' + Math.max(0, 3 - S.streak) + ' дня подряд — число закрепится');
-      $('factText').textContent = FACTS[fi].t;
-      $('coinEmoji').textContent = ['🪶','💞','💀','🌟','🔥'][Math.abs(myId||1) % 5];
-      // маскот только тут, не «птица-игра»
-      document.querySelector('#scr-home .coin').style.fontSize = '40px';
+      // ---- всё, что трогает DOM и вешает обработчики — ТОЛЬКО тут, после объявления ВСЕХ функций
+      function renderFact() { var i = Math.abs(hashPair(myId||1, friendId||1, 99)) % FACTS.length; $('factText').textContent = FACTS[i].t; $('factEmo').textContent = FACTS[i].e; $('coinEmoji').textContent = ['🪶','💞','💀','🌟','🔥'][Math.abs(myId||1) % 5]; }
 
-      // «Поспорить» — share в Telegram (или карточка для копирования)
-      function shareText() {
-        var who = withSelf ? 'со мной' : ('с ' + friendName);
-        return 'Наша совместимость ' + pct + '% ' + who + ' — побей 💞\n' + (myId ? 't.me/cheddrxflip_bot?start=' + myId : 't.me/cheddrxflip_bot');
-      }
-      $('dareBtn').addEventListener('click', function () {
-        if (navigator.share) { navigator.share({ title: 'Совместимость ' + pct + '%', text: shareText() }).catch(function(){}); }
-        else { var i = document.createElement('input'); i.value = shareText(); document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); alert('Скопировано — вставь в чат с другом 💞'); }
+      // обработчики — именованные (function declaration всплывает), bind найдёт их даже если часть кода выше упала
+      function onDare() {
+        var who = withSelf ? (myName === 'Гость' ? 'собой' : myName) : ('с ' + (friendId ? 'user' + friendId : 'другом'));
+        var text = 'Наша совместимость ' + pct + '% ' + who + ' — побей 💞\n' + (myId ? 't.me/cheddrxflip_bot?start=' + myId : 't.me/cheddrxflip_bot');
+        if (navigator.share) { navigator.share({ title: 'Совместимость ' + pct + '%', text: text }).catch(function(){}); }
+        else { var i = document.createElement('input'); i.value = text; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); alert('Скопировано — вставь в чат с другом 💞'); }
         confetti();
         if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success');
-      });
-      $('shareBtn').addEventListener('click', function () {
-        if (navigator.share) { navigator.share({ title: 'Моя совместимость — ' + pct + '%', text: 'У меня ' + pct + '% совместимости. А у тебя?\n' + (myId ? 't.me/cheddrxflip_bot?start=' + myId : '') }).catch(function(){}); }
-        else { var i = document.createElement('input'); i.value = 'У меня ' + pct + '% совместимости. А у тебя?\n' + (myId ? 't.me/cheddrxflip_bot?start=' + myId : ''); document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); alert('Скопировано 💞'); }
+      }
+      function onShare() {
+        var text = 'У меня ' + pct + '% совместимости. А у тебя?\n' + (myId ? 't.me/cheddrxflip_bot?start=' + myId : '');
+        if (navigator.share) { navigator.share({ title: 'Моя совместимость — ' + pct + '%', text: text }).catch(function(){}); }
+        else { var i = document.createElement('input'); i.value = text; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); alert('Скопировано 💞'); }
         if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('light');
-      });
+      }
+      function openSettings() { $('setBg').value = S.bg; $('settingsPanel').style.display = 'flex'; }
+      function closeSettings() { S.bg = $('setBg').value; save(); applyTheme(); $('settingsPanel').style.display = 'none'; }
 
-      // вкладки
-      var screens = { home:$('scr-home'), how:$('scr-how'), about:$('scr-about') };
-      var topBtns = document.querySelectorAll('nav.top button'), botBtns = document.querySelectorAll('nav.bottom button');
-      function switchScreen(name) { for (var k in screens) screens[k].classList.remove('active'); screens[name].classList.add('active'); topBtns.forEach(function(b){b.classList.toggle('active',b.dataset.screen===name);}); botBtns.forEach(function(b){b.classList.toggle('active',b.dataset.screen===name);}); if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.selectionChanged(); }
-      topBtns.forEach(function(b){ b.addEventListener('click', function(){ switchScreen(b.dataset.screen); }); });
-      botBtns.forEach(function(b){ b.addEventListener('click', function(){ switchScreen(b.dataset.screen); }); });
+      function switchScreen(name) {
+        var screens = { home:$('scr-home'), how:$('scr-how'), about:$('scr-about') };
+        for (var k in screens) screens[k].classList.remove('active');
+        screens[name].classList.add('active');
+        var topBtns = document.querySelectorAll('nav.top button'), botBtns = document.querySelectorAll('nav.bottom button');
+        topBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.screen===name); });
+        botBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.screen===name); });
+        if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.selectionChanged();
+      }
 
-      $('settingsBtn').addEventListener('click', function(){ $('setBg').value = S.bg; $('settingsPanel').style.display='flex'; });
-      $('closeSettings').addEventListener('click', function(){ S.bg = $('setBg').value; save(); applyTheme(); $('settingsPanel').style.display='none'; });
+      function confetti() {
+        if (!S.fx && !S.confetti) {}
+        var c = document.createElement('div'); c.className = 'confetti';
+        var cols = ['#FF8C00','#FFD700','#FF5C3C','#2ECC71','#FFD93D'];
+        for (var i = 0; i < 26; i++) { var d = document.createElement('span'); d.style.cssText = 'position:absolute;left:'+(Math.random()*100)+'%;top:10%;width:'+(6+Math.random()*7)+'px;height:'+(8+Math.random()*10)+'px;background:'+cols[i%cols.length]+';border-radius:'+(Math.random()>.5?'50%':'2px')+';opacity:.9;animation:confFall '+(1.4+Math.random()*1.6)+'s ease-out forwards;'; c.appendChild(d); }
+        document.body.appendChild(c); setTimeout(function(){ c.remove(); }, 3000);
+      }
+      var cfStyle = document.createElement('style'); cfStyle.textContent = '@keyframes confFall{0%{transform:translateY(-60vh) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}'; document.head.appendChild(cfStyle);
 
-      // фон: сердечки + свечение
-      var bg = document.querySelector('.bg');
-      var HEARTS = ['💗','💛','💙','💚','✨','💞','🌟'];
-      for (var i=0;i<11;i++){ var h=document.createElement('div'); h.className='heart'; h.textContent=HEARTS[i%HEARTS.length]; h.style.left=(Math.random()*100)+'%'; h.style.top=(20+Math.random()*80)+'%'; h.style.fontSize=(14+Math.random()*24)+'px'; h.style.animationDelay=(Math.random()*10)+'s'; h.style.animationDuration=(9+Math.random()*6)+'s'; bg.appendChild(h); }
-      for (var j=0;j<3;j++){ var g=document.createElement('div'); g.className='glow'; g.style.width=(160+Math.random()*220)+'px'; g.style.height=g.style.width; g.style.left=(Math.random()*100)+'%'; g.style.top=(Math.random()*100)+'%'; g.style.background= j===0?'#ff8fb0':(j===1?'#ffd68a':'#ff9fb8'); g.style.animationDelay=(Math.random()*4)+'s'; bg.appendChild(g); }
+      // привязка — в DOMContentLoaded + try, чтобы ни одна ошибка выше не убила кнопки
+      function bindAll() {
+        try {
+          var b1 = $('dareBtn'), b2 = $('shareBtn'), b3 = $('settingsBtn'), b4 = $('closeSettings');
+          if (b1) b1.addEventListener('click', onDare);
+          if (b2) b2.addEventListener('click', onShare);
+          if (b3) b3.addEventListener('click', openSettings);
+          if (b4) b4.addEventListener('click', closeSettings);
+          document.querySelectorAll('nav.top button, nav.bottom button').forEach(function(btn){
+            btn.addEventListener('click', function(){ switchScreen(btn.dataset.screen || btn.getAttribute('data-screen')); });
+          });
+        } catch (e) { console.error('bind:', e); }
+      }
 
-      applyTheme();
-      // если открыли по ссылке друга — сразу говорим, с кем (в «с @другом» уже подставлено)
-      if (!withSelf && friendName === 'другом') { $('withLine').textContent = 'с @' + (friendId ? 'user' + friendId : 'другом'); }
+      // ---- старт: DOM готов, потом рендер + фон + привязка
+      function boot() {
+        try { applyTheme(); } catch (e) {}
+        try { $('pct').textContent = pct; } catch (e) {}
+        try { $('withLine').textContent = withSelf ? ('с ' + (myName === 'Гость' ? 'собой' : myName)) : ('с user' + friendId); } catch (e) {}
+        try { $('streak').textContent = S.streak; $('streakLine').textContent = S.streak >= 3 ? '🔥 ' + S.streak + ' дня подряд — число закрепилось' : ('🔥 заходи ' + Math.max(0, 3 - S.streak) + ' дня подряд — число закрепится'); } catch (e) {}
+        try { renderFact(); } catch (e) {}
+        try {
+          var bg = document.querySelector('.bg');
+          var HEARTS = ['💗','💛','💙','💚','✨','💞','🌟'];
+          for (var i = 0; i < 11; i++) { var h = document.createElement('div'); h.className = 'heart'; h.textContent = HEARTS[i % HEARTS.length]; h.style.left = (Math.random()*100)+'%'; h.style.top = (20+Math.random()*80)+'%'; h.style.fontSize = (14+Math.random()*24)+'px'; h.style.animationDelay = (Math.random()*10)+'s'; h.style.animationDuration = (9+Math.random()*6)+'s'; bg.appendChild(h); }
+          for (var j = 0; j < 3; j++) { var g = document.createElement('div'); g.className = 'glow'; g.style.width = (160+Math.random()*220)+'px'; g.style.height = g.style.width; g.style.left = (Math.random()*100)+'%'; g.style.top = (Math.random()*100)+'%'; g.style.background = j===0 ? '#ff8fb0' : (j===1 ? '#ffd68a' : '#ff9fb8'); g.style.animationDelay = (Math.random()*4)+'s'; bg.appendChild(g); }
+        } catch (e) {}
+        bindAll();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+      else boot();
     })();
   </script>
 </body>
