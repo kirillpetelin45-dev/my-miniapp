@@ -31,13 +31,15 @@
     body.dark nav.top button { background: rgba(255,255,255,.1); color: rgba(255,255,255,.8); }
     nav.top button.active { background: linear-gradient(135deg,#FF8C00,#FF5C3C); color:#fff; }
 
+    /* СЦЕНА — жёстко, в пикселях, от окна. Никаких flex-сюрпризов. */
     main { position: relative; overflow: hidden; z-index: 2; height: 100%; }
     .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; overflow-y: auto; }
     .screen.active { display: flex; }
-
     #game { position: absolute; inset: 0; height: 100%; width: 100%; }
-    #scene { position: absolute; inset: 0; height: 100%; width: 100%; background: rgba(0,0,0,.05); }
+    #scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: 100%; height: 100%; background: rgba(0,0,0,.05); }
     body.dark #scene { background: rgba(0,0,0,.18); }
+    /* отладочная рамка (исчезнет сама) */
+    #scene.dbg { outline: 3px solid #ff2222; box-shadow: inset 0 0 0 3px #ff2222; }
 
     .pipe { position: absolute; width: 54px; border-radius: 10px; background: linear-gradient(180deg,#2ECC71,#1fa855); box-shadow: 0 4px 12px rgba(0,0,0,.28), inset 0 0 0 2px rgba(20,70,40,.45); z-index: 3; }
     .pipe .cap { position:absolute; left:-10px; right:-10px; height:16px; border-radius:6px; background: linear-gradient(180deg,#3dd87a,#26a85a); }
@@ -70,7 +72,6 @@
     body.dark .tries-box { color:#fff; background: rgba(255,255,255,.12); }
 
     .confetti { position:fixed; top:-20px; left:0; width:100%; height:100%; pointer-events:none; z-index:9; overflow:hidden; }
-
     nav.bottom { position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:space-around; align-items:center; padding:8px 0 calc(8px + env(safe-area-inset-bottom)); background:rgba(255,240,220,.86); backdrop-filter:blur(10px); border-top:1px solid rgba(120,70,30,.2); z-index:6; }
     body.dark nav.bottom { background:rgba(43,16,58,.84); border-top-color:rgba(255,255,255,.12); }
     nav.bottom button { flex:0 0 auto; width:56px; height:42px; border:none; background:transparent; color:#b8845a; font-size:11px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:.15s; }
@@ -85,6 +86,9 @@
     #settingsPanel label { display:block; font-size:13px; font-weight:600; margin:8px 0 4px; }
     #settingsPanel select { width:100%; padding:8px; border-radius:9px; border:1px solid #d9b482; font-size:14px; background:#fff; color:#2a2118; }
     #settingsPanel button.done { margin-top:14px; width:100%; padding:12px; border:none; border-radius:12px; background:linear-gradient(135deg,#FF8C00,#FF5C3C); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+
+    /* счётчик труб (отладка, убирается с рамкой) */
+    #dbgPipes { position:fixed; top:8px; right:8px; z-index:99; font-size:12px; font-weight:700; color:#ff2222; background:#fff; border-radius:8px; padding:4px 8px; opacity:.85; }
   </style>
 </head>
 <body>
@@ -199,25 +203,30 @@
       var scene = $('scene'), bird = $('bird'), wing = $('wing'), ground = $('ground'), over = $('over');
       var GRAV = 0.62, LIFT = -9.5, GAP = 150, PW = 54, SPAWN = 1500, PS = 2.2;
       var coins = S.coins, best = S.best, score = 0, vy = 0, pipes = [], tSpawn = SPAWN, lastT = 0, speedMul = 1;
-      var running = false, started = false, sceneW = 360, sceneH = 460, gw = 52, bw = 40, bh = 50;
+      var running = false, started = false, sceneW = 360, sceneH = 500, gw = 52, bw = 40, bh = 50;
       var SKIN_MUL = 1;
 
+      // ЖЁСТКО из окна — не из getBoundingClientRect сцены (которая могла быть 0)
       function measure() {
-        var r = scene.getBoundingClientRect();
-        sceneW = Math.max(r.width, 320);
-        sceneH = Math.max(r.height, 300);
+        sceneW = window.innerWidth || 360;
+        sceneH = Math.max(window.innerHeight - 60, 300) - 40; // минус шапка+нав, минус земля
+        // сцена ровно под окно
+        scene.style.width = sceneW + 'px';
+        scene.style.height = sceneH + 'px';
         gw = ground.clientHeight || 52;
       }
       function placeBird() { bird.style.left = Math.round(sceneW * 0.30) + 'px'; bird.style.top = Math.round(sceneH * 0.40) + 'px'; }
       function clearPipes() { pipes.forEach(function(p){ p.el.remove(); }); pipes = []; }
 
+      // труба: top жёстко 0..sceneH, bottom от sceneH (не от 0 родителя)
       function makePipe(rightX) {
-        var topH = 80 + Math.random() * (sceneH - GAP - 160);
+        var topH = 80 + Math.random() * Math.max(60, sceneH - GAP - 160);
         var wrap = document.createElement('div');
-        wrap.style.cssText = 'position:absolute;left:'+rightX+'px;top:0;bottom:'+gw+'px;width:'+PW+'px;z-index:3;';
-        var top = document.createElement('div'); top.className = 'pipe top'; top.style.height = topH+'px'; top.style.width='100%';
+        // верх: от верха сцены вниз на topH
+        wrap.style.cssText = 'position:absolute;left:'+rightX+'px;top:0;width:'+PW+'px;height:'+sceneH+'px;z-index:3;pointer-events:none';
+        var top = document.createElement('div'); top.className = 'pipe top'; top.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:'+topH+'px';
         var c1 = document.createElement('div'); c1.className='cap'; top.appendChild(c1);
-        var bot = document.createElement('div'); bot.className='pipe bot'; bot.style.height = (sceneH - topH - GAP - gw)+'px'; bot.style.width='100%';
+        var bot = document.createElement('div'); bot.className='pipe bot'; bot.style.cssText = 'position:absolute;bottom:'+gw+'px;left:0;width:100%;height:'+Math.max(20, sceneH - topH - GAP - gw)+'px';
         var c2 = document.createElement('div'); c2.className='cap'; bot.appendChild(c2);
         wrap.appendChild(top); wrap.appendChild(bot); scene.appendChild(wrap);
         return { el: wrap, x: rightX, passed: false, topH: topH };
@@ -247,8 +256,7 @@
         over.classList.remove('show'); bird.classList.remove('tilt');
         measure(); placeBird(); SKIN_MUL = skinMul();
         running = true; started = true;
-        // ПЕРВАЯ ТРУБА — СРАЗУ, видна справа с первого кадра
-        pipes.push(makePipe(sceneW + 20));
+        pipes.push(makePipe(sceneW + 20));   // первая труба — СРАЗУ справа
         lastT = performance.now(); requestAnimationFrame(loop);
       }
       function resetGame() { score = 0; vy = 0; clearPipes(); tSpawn = SPAWN; over.classList.remove('show'); bird.classList.remove('tilt'); measure(); placeBird(); running = true; started = true; pipes.push(makePipe(sceneW + 20)); lastT = performance.now(); requestAnimationFrame(loop); hud(); }
@@ -267,20 +275,22 @@
       function loop(ts) {
         if (!running) return;
         var dt = Math.min(33, (ts - lastT)/16.67); lastT = ts;
-        speedMul = parseFloat(S.speed) || 1; measure();
-        var h = sceneH;
+        speedMul = parseFloat(S.speed) || 1;
+        var h = sceneH, byTop = parseFloat(bird.style.top);
         vy += GRAV * speedMul * dt;
-        var top = parseFloat(bird.style.top) + vy * dt;
+        var top = byTop + vy * dt;
         bird.style.top = top + 'px';
         tSpawn += dt * 16;
         if (tSpawn > SPAWN / speedMul) { tSpawn = 0; pipes.push(makePipe(sceneW + 20)); }
         var bx = parseFloat(bird.style.left), by = top;
+        // отладка: счётчик труб
+        $('dbgPipes') && ($('dbgPipes').textContent = 'pipes: ' + pipes.length + ' · topH=' + Math.round(pipes[0] ? pipes[0].topH : 0) + ' · sceneH=' + Math.round(sceneH));
         for (var i = pipes.length - 1; i >= 0; i--) {
           var p = pipes[i];
           p.x -= PS * speedMul * dt; p.el.style.transform = 'translateX('+p.x+'px)';
           if (!p.passed && p.x + PW < bx) { p.passed = true; score++; S.dailyPipes++; earn(1); if (S.fx) confetti(); if (S.fx && WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('medium'); }
           var inX = (bx + bw > p.x) && (bx < p.x + PW);
-          var gapTop = p.topH, gapBot = h - gw - (sceneH - p.topH - GAP - gw);
+          var gapTop = p.topH, gapBot = h - gw - Math.max(20, sceneH - p.topH - GAP - gw);
           var vertOK = (by > gapTop - 6) && (by + bh < gapBot + 6);
           if (inX && !vertOK) { gameOver(); return; }
           if (p.x + PW < -60) { p.el.remove(); pipes.splice(i,1); }
@@ -289,7 +299,6 @@
         requestAnimationFrame(loop);
       }
 
-      // тап на весь экран
       document.body.addEventListener('touchstart', function(e){ if (e.target.closest('nav.bottom, header, #settingsPanel, .over, .screen:not(#scr-game)')) return; e.preventDefault(); flap(); }, { passive:false });
       document.body.addEventListener('mousedown', function(e){ if (e.target.closest('nav.bottom, header, #settingsPanel, .over, .screen:not(#scr-game)')) return; e.preventDefault(); flap(); });
       document.addEventListener('keydown', function(e){ if (e.code==='Space'||e.code==='ArrowUp'){ e.preventDefault(); flap(); } });
@@ -331,6 +340,10 @@
 
       applyTheme(); applySkinUI(); hud();
       measure(); placeBird();
+      // отладка на 4 секунды: красная рамка сцены + счётчик труб в углу
+      scene.classList.add('dbg');
+      var dbg = document.createElement('div'); dbg.id = 'dbgPipes'; dbg.textContent = 'pipes: 0'; document.body.appendChild(dbg);
+      setTimeout(function(){ scene.classList.remove('dbg'); dbg.remove(); }, 4000);
       window.addEventListener('resize', function(){ measure(); placeBird(); });
     })();
   </script>
