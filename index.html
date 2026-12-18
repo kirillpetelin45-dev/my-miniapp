@@ -336,7 +336,7 @@ $('craftBtn').addEventListener('click', () => {
 /* ===== Приглашение ===== */
 $('inviteBtn').addEventListener('click', () => {
   S.pts += 5;
-  const link = 'https://t.me/@cheddrxbot?startapp=ref'; // ← замени your_bot на юзернейм своего бота
+  const link = 'https://t.me/cheddrxbot?startapp=ref'; // ← замени your_bot на юзернейм своего бота
   if (tg && tg.openTelegramLink){
     tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('🎁 Играй в Gift Loop — собирай и дари настоящие Telegram-подарки!'));
   } else if (navigator.share){
