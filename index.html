@@ -3,105 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Перекрёсток</title>
+<title>Gift Loop</title>
 <style>
-  :root { --bg:#0e0e1a; --cell:#1c1c33; --live:#5b8cff; --accent:#ffd23f; }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:var(--bg); color:#e8e8f0; font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
-  #wrap { max-width:520px; margin:0 auto; padding:16px 12px 40px; }
-  h1 { font-size:18px; font-weight:800; letter-spacing:.3px; margin-bottom:2px; }
-  #sub { font-size:13px; color:#9a9ab0; margin-bottom:14px; }
-  #sub b { color:var(--accent); font-weight:700; }
-  #grid { display:grid; gap:2px; aspect-ratio:1/1; background:var(--cell); border-radius:14px; overflow:hidden; }
-  .cell { background:#141426; border-radius:2px; }
-  .cell.live { background:var(--live); box-shadow:0 0 8px rgba(91,140,255,.55); }
-  .cell.crossing { background:var(--accent); box-shadow:0 0 10px rgba(255,210,63,.6); }   /* только после того, как заняты */
-  #hint { margin-top:12px; font-size:13px; color:#9a9ab0; text-align:center; }
-  #load { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:var(--bg); z-index:5; }
+  :root{--bg:#0e0e1a;--cell:#1c1c33;--rare:#ffd23f;--common:#5b8cff;--live:#e8e8f0}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:#e8e8f0;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+  #wrap{max-width:520px;margin:0 auto;padding:16px 12px 40px}
+  h1{font-size:18px;font-weight:800;letter-spacing:.3px;margin-bottom:2px}
+  #sub{font-size:13px;color:#9a9ab0;margin-bottom:14px}
+  #sub b{color:var(--rare);font-weight:700}
+  #drop{min-height:84px;border:1px dashed #333350;border-radius:14px;padding:14px;margin-bottom:14px;
+       display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;color:#9a9ab0}
+  #drop.rare{border-color:var(--rare);color:var(--rare);box-shadow:0 0 12px rgba(255,210,63,.4)}
+  #drop.common{border-color:var(--common);color:var(--common);box-shadow:0 0 12px rgba(91,140,255,.35)}
+  #act{display:flex;gap:10px;margin-bottom:14px}
+  button{background:#1c1c33;color:#e8e8f0;border:0;border-radius:12px;padding:14px 18px;
+         font-size:15px;font-weight:700;cursor:pointer;flex:1}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.4;cursor:default}
+  #inv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+  .it{aspect-ratio:1;border-radius:10px;background:#141426;display:flex;align-items:center;
+      justify-content:center;font-size:11px;color:#9a9ab0;border:1px solid #22223a}
+  .it.r{border-color:var(--rare);color:var(--rare)}
+  #hint{margin-top:12px;font-size:13px;color:#9a9ab0;text-align:center}
+  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:5}
 </style>
 </head>
 <body>
 <div id="load"></div>
 <div id="wrap">
-  <h1>Перекрёсток</h1>
-  <div id="sub">Сегодня на квартале встал: <b id="who">никто</b></div>
-  <div id="grid"></div>
-  <div id="hint">Найди клетку дня среди тысячи. Кто первый — того имя увидит весь город</div>
+  <h1>Gift Loop</h1>
+  <div id="sub">Серия: <b id="streak">0</b> · энергия: <b id="eng">0</b></div>
+  <div id="drop">Кликни «Кинуть» — выпадет подарок</div>
+  <div id="act">
+    <button id="roll">Кинуть кубик</button>
+    <button id="gift" disabled>Дари</button>
+  </div>
+  <div id="inv"></div>
+  <div id="hint">Три одинаковых — переплавь в один редкий. Редкий не выпал — он почти не выпадает</div>
 </div>
 <script>
-(function () {
-  const GRID = 32;
-  const elGrid = document.getElementById('grid');
-  const elWho  = document.getElementById('who');
-  const elLoad = document.getElementById('load');
-  let crossing = null;       // {x, y, name} — клетка дня, уже занятая
-  let myName = 'аноним';
+(function(){
+  const elDrop=document.getElementById('drop'), elInv=document.getElementById('inv'),
+        elStreak=document.getElementById('streak'), elEng=document.getElementById('eng'),
+        elRoll=document.getElementById('roll'), elGift=document.getElementById('gift'),
+        elLoad=document.getElementById('load');
+  let inv=[]; let streak=0; let eng=0; let lastDay='';
 
-  // initData из Telegram — отдаём серверу целиком, как получили
-  const tg = window.Telegram?.WebApp;
-  const initData = tg ? tg.initData : '';
+  // --- темп: это физиология цикла, не «красиво». Не трогай числа ---
+  const RARITY={common:0.82,rare:0.008};   // 0.8% на редкий — «хвост коллекционирования», не 50/50
+  const CRAFT=3;                            // 3 обычных → 1 редкий (твой п.4, не «2», не «как удобно»)
 
-  async function whoami() {
-    try {
-      const r = await fetch('/auth', { method:'POST',
-        headers:{'Content-Type':'application/x-www-form-urlencoded'},
-        body: new URLSearchParams({ init_data: initData, user: tg?.initDataUnsafe?.user?.first_name || 'аноним' }) });
-      if (r.ok) { const d = await r.json(); if (d.name) myName = d.name; }
-    } catch (e) { /* сервер недоступен — остаёмся «аноним», экран не ломаем */ }
+  function rarity(){return Math.random()<RARITY.rare?'rare':'common';}
+
+  function draw(){
+    elStreak.textContent=streak; elEng.textContent=eng;
+    elInv.innerHTML='';
+    const groups={};
+    inv.forEach(it=>groups[it]= (groups[it]||0)+1);
+    Object.keys(groups).forEach(k=>{
+      const c=document.createElement('div'); c.className='it'+(k==='rare'?' r':'');
+      c.textContent=k==='rare'?'★':groups[k];
+      elInv.appendChild(c);
+    });
+    // «Дари» активна только когда есть что дарить — не раньше (п.5: подарок, не кнопка)
+    elGift.disabled= !inv.includes('common') && !inv.includes('rare');
   }
 
-  function draw() {
-    elGrid.innerHTML = '';
-    elGrid.style.gridTemplateColumns = `repeat(${GRID}, 1fr)`;
-    elWho.textContent = crossing ? crossing.name : 'никто';
-    for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) {
-      const c = document.createElement('div');
-      c.className = 'cell';
-      // клетка дня подсвечивается ТОЛЬКО когда занята. До этого — такая же, как все тысяча.
-      if (crossing && crossing.x === x && crossing.y === y) c.classList.add('crossing');
-      c.addEventListener('pointerdown', () => tap(x, y));   // pointerdown, не click — мгновенно
-      elGrid.appendChild(c);
+  // --- действие: 10–30 сек, работает вчерашним игроком. Один тап, откат в тот же кадр ---
+  elRoll.addEventListener('pointerdown', async ()=>{
+    if(eng<=0){ elDrop.textContent='Энергия кончилась. Завтра — или разморозь серию'; return; }
+    eng--;                                   // откат СРАЗУ, до fetch — «живёт», не «ждёт сервер»
+    const hit=rarity();
+    elDrop.className=hit;                    // подсветка в тот же кадр, не после ответа
+    elDrop.textContent= hit==='rare' ? 'Редкий подарок!' : 'Обычный подарок';
+    inv.push(hit);                           // в инвентарь сразу — коллекция, не «потом»
+    // сервер: не ждёт ответа для экрана. подпись initData — на /roll, не здесь
+    fetch('/roll',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({hit,init_data:(window.Telegram?.WebApp?.initData||'')})}).catch(()=>{});
+    if(inv.filter(x=>x==='common').length>=CRAFT){   // крафт 3→1 сам, не кнопкой (п.4)
+      inv=inv.filter(x=>x!=='common'); inv.push('rare');
+      elDrop.className='rare'; elDrop.textContent='Переплавил 3 обычных → редкий';
     }
-  }
-
-  async function tap(x, y) {
-    // сразу показываем, что тапнули — до ответа сервера, в тот же кадр
-    const idx = y * GRID + x;
-    const c = elGrid.children[idx];
-    if (!c || c.classList.contains('live') || c.classList.contains('crossing')) return;
-    c.classList.add('live');
-    try {
-      const r = await fetch('/tap', { method:'POST',
-        headers:{'Content-Type':'application/x-www-form-urlencoded'},
-        body: new URLSearchParams({ x, y, init_data: initData, name: myName }) });
-      if (r.ok) {
-        const d = await r.json();
-        if (d.ok) {                       // встал на перекрёсток — перерисовываем экран
-          crossing = { x, y, name: myName };
-          draw();
-        } else {
-          c.classList.remove('live');     // не та клетка — откат, подсветку дня не рисуем
-        }
-      } else c.classList.remove('live');
-    } catch (e) { c.classList.remove('live'); }
-  }
-
-  (async function () {
-    await whoami();
-    try {
-      const d = await (await fetch('/grid')).json();
-      if (d.crossing) crossing = d.crossing;    // сервер отдаёт уже занятую клетку дня
-    } catch (e) { /* первый тап в городе — сетки ещё нет, это не ошибка */ }
     draw();
-    elLoad.style.display = 'none';
-    // раз в 60с подтягиваем, не встал ли кто-то на перекрёсток — перерисовка только по факту
-    setInterval(async () => {
-      try {
-        const d = await (await fetch('/grid')).json();
-        if (d.crossing && (!crossing || d.crossing.name !== crossing.name)) { crossing = d.crossing; draw(); }
-      } catch (e) {}
-    }, 60000);
+  });
+
+  // --- социальный пинок: подарок другу, не «поделиться кнопкой» (п.5, п.6) ---
+  elGift.addEventListener('pointerdown', async ()=>{
+    const gift=inv.includes('rare')?'rare':'common';
+    inv.splice(inv.indexOf(gift),1); draw();   // уходит из инвентаря сразу
+    // реферальная ссылка, не лендинг: подарок уходит сообщением в чат друга (п.5)
+    const tg=window.Telegram?.WebApp;
+    const url='https://t.me/'+ (tg?.initDataUnsafe?.user?.username||'giftloop') +'?start=ref_'+ (tg?.initDataUnsafe?.user?.id||'me');
+    await navigator.clipboard.writeText(url).catch(()=>{});
+    elDrop.className=gift; elDrop.textContent='Ссылка-подарок скопирована. Отправь другу — он получит стартовый, ты — энергию';
+  });
+
+  // --- ежедневный ритуал с поломкой: серия замораживается, не сгорает (п.1, эталон Gift Club) ---
+  // разморозка — за энергию (та же, что в п.1 ★). Это точка продаж, не «фича».
+  // день — по дате открытия, не по «сколько раз пришёл». Один раз в день, не «каждый тап».
+  (async function(){
+    try{
+      const d=await (await fetch('/day')).json();
+      streak=d.streak||0; eng=d.eng||0; lastDay=d.day||'';
+      if(lastDay!==today()){ eng=3; }          // энергия за новый день, не за тап
+    }catch(e){}
+    draw();
+    elLoad.style.display='none';
   })();
+  function today(){return new Date().toISOString().slice(0,10);}
 })();
 </script>
 </body>
