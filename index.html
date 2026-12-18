@@ -16,7 +16,7 @@
 .dark .slot.s1{color:#7ea3ff} .dark .slot.s0{color:#a5b6cc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
-.app{max-width:720px;margin:0 auto;padding:12px 12px 40px}
+.app{max-width:720px;margin:0 auto;padding:12px 12px 78px}
 .muted{color:var(--muted)}
 .small{font-size:12px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -75,7 +75,17 @@ h2{margin:0 0 4px;font-size:16px}
 .drop-emoji{font-size:64px}
 .modal-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .modal-actions .ghost-btn,.modal-actions .primary-btn{flex:1 1 120px;width:auto}
-footer{text-align:center;margin-top:8px}
+/* ===== Экраны и нижняя навигация ===== */
+.screen{display:none}
+.screen.active{display:block}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{flex:1;background:none;border:none;color:var(--muted);font-family:inherit;font-size:10.5px;padding:8px 4px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar button .ti{font-size:20px;line-height:1}
+.tabbar button.active{color:var(--accent);font-weight:700}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:11.5px;color:var(--muted)}
 </style>
 </head><body>
 <main class="app">
@@ -88,6 +98,7 @@ footer{text-align:center;margin-top:8px}
     </div>
   </header>
 
+  <div class="screen active" id="screen-game">
   <section class="ritual card">
     <h2>Ритуал дня</h2>
     <p class="hint">Серия +1 за каждый день. Пропуск не сожжёт серию с заморозкой — она стоит ★ 50. Квесты дают энергию.</p>
@@ -112,7 +123,9 @@ footer{text-align:center;margin-top:8px}
     <button class="primary-btn" id="dropBtn">🎲 Бросить шар · ⚡1</button>
     <div class="log" id="log"></div>
   </section>
+  </div>
 
+  <div class="screen" id="screen-collection">
   <section class="collection card">
     <h2>Коллекция «Новогодние 2026» <span class="muted" id="colProgress">0 / 7</span></h2>
     <p class="hint">3 обычных переплавляются в 1 редкий. Сезон ограничен — собранные редкие дорожают.</p>
@@ -121,17 +134,45 @@ footer{text-align:center;margin-top:8px}
       <button class="ghost-btn" id="craftBtn">♻️ Переплавить: 3 × обычный → 1 × редкий</button>
     </div>
   </section>
+  </div>
 
-  <section class="friends card">
-    <h2>Друзья · рейтинг недели</h2>
+  <div class="screen" id="screen-rating">
+  <section class="card">
+    <h2>Рейтинг недели</h2>
+    <p class="hint">Очки за неделю: дропы, переплавка, дарение, приглашения. Обнуление в воскресенье.</p>
     <div class="lb" id="leaderboard"></div>
     <div class="card-in">
       <div><b>Пригласи друга</b><br><span class="muted">Обоим: стартовый подарок + ⚡3. Редкий кейс открывается только в паре.</span></div>
       <button class="primary-btn sm" id="inviteBtn">🔗 Пригласить</button>
     </div>
   </section>
+  </div>
 
-  <footer class="muted small">Прототип ядра: ритуал → действие → подарок → коллекция → дарение → виральная петля. ★ — точка монетизации.</footer>
+  <div class="screen" id="screen-profile">
+  <section class="card">
+    <h2>Статистика</h2>
+    <div class="stat-grid">
+      <div class="stat"><b id="stPts">40</b><span>очков за неделю</span></div>
+      <div class="stat"><b id="stStreak">1</b><span>дней серии</span></div>
+      <div class="stat"><b id="stOwned">0/7</b><span>коллекция сезона</span></div>
+      <div class="stat"><b id="stTotal">0</b><span>подарков собрано</span></div>
+      <div class="stat"><b id="stGifted">0</b><span>подарено друзьям</span></div>
+      <div class="stat"><b id="stStars">150</b><span>★ баланс</span></div>
+    </div>
+    <p class="hint" style="margin-bottom:0">Заморозка серии: <b id="stFrozen">нет</b> · Сезон «Новогодние 2026» до 15 января.</p>
+  </section>
+  <section class="card">
+    <h2>Как это работает</h2>
+    <p class="hint" style="margin-bottom:0">Ритуал дня → бросок → подарок → коллекция → дарение другу → виральная петля. ★ — точка монетизации (заморозка, кейсы, пропуск ожидания энергии).</p>
+  </section>
+  </div>
+
+  <nav class="tabbar">
+    <button class="active" data-screen="game"><span class="ti">🎲</span>Игра</button>
+    <button data-screen="collection"><span class="ti">🎁</span>Коллекция</button>
+    <button data-screen="rating"><span class="ti">🏆</span>Рейтинг</button>
+    <button data-screen="profile"><span class="ti">👤</span>Профиль</button>
+  </nav>
 
   <div class="modal" id="modal"><div class="modal-box">
     <div class="drop-emoji" id="dropEmoji"></div>
@@ -164,12 +205,24 @@ function buzz(type){ try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impact
 
 /* ===== Состояние ===== */
 const S = { stars:150, energy:5, maxEnergy:5, streak:1, frozen:false,
-  quests:{1:false,2:false,3:false}, inv:{}, pts:40 };
+  quests:{1:false,2:false,3:false}, inv:{}, pts:40, gifted:0 };
 let canStore = false;
 try { localStorage.setItem('gl_test','1'); localStorage.removeItem('gl_test'); canStore = true; } catch(e){}
 if (canStore) { try { const raw = localStorage.getItem('giftloop'); if (raw) Object.assign(S, JSON.parse(raw)); } catch(e){} }
 const save = () => { if (canStore) { try { localStorage.setItem('giftloop', JSON.stringify(S)); } catch(e){} } };
 const $ = id => document.getElementById(id);
+
+/* ===== Экраны ===== */
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const sc = $('screen-' + name); if (sc) sc.classList.add('active');
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+  window.scrollTo(0,0);
+  if (name === 'collection') completeQuest('1', true);
+  if (name === 'rating') completeQuest('2', true);
+  save(); render();
+}
+document.querySelectorAll('.tabbar button').forEach(b => b.addEventListener('click', () => { buzz('light'); showScreen(b.dataset.screen); }));
 
 /* ===== Данные ===== */
 const GIFTS = [
@@ -230,6 +283,15 @@ function render(){
     box.appendChild(el);
   });
   $('dropBtn').disabled = S.energy < 1;
+  let totalN = 0;
+  GIFTS.forEach(g => { if (S.inv[g.name]) totalN += S.inv[g.name].n; });
+  $('stPts').textContent = S.pts;
+  $('stStreak').textContent = S.streak;
+  $('stOwned').textContent = owned + '/' + GIFTS.length;
+  $('stTotal').textContent = totalN;
+  $('stGifted').textContent = S.gifted || 0;
+  $('stStars').textContent = S.stars;
+  $('stFrozen').textContent = S.frozen ? 'да 🧊' : 'нет';
 }
 
 function toast(msg){
@@ -291,6 +353,7 @@ $('giftBtn').addEventListener('click', () => {
   if (!pendingGift) return;
   const g = pendingGift;
   S.pts += PTS[g.r] + 2;
+  S.gifted++;
   completeQuest('3', true);
   toast('💌 <b>'+g.name+'</b> отправлен другу — подарок-приглашение доставлен в чат. +'+(PTS[g.r]+2)+' очк.');
   pendingGift = null; $('modal').classList.remove('open'); buzz('medium'); save(); render();
@@ -336,7 +399,7 @@ $('craftBtn').addEventListener('click', () => {
 /* ===== Приглашение ===== */
 $('inviteBtn').addEventListener('click', () => {
   S.pts += 5;
-  const link = 'https://t.me/your_bot?startapp=ref'; // ← замени your_bot на юзернейм своего бота
+  const link = 'https://t.me/cheddrxbot?startapp=ref'; // ← замени your_bot на юзернейм своего бота
   if (tg && tg.openTelegramLink){
     tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('🎁 Играй в Gift Loop — собирай и дари настоящие Telegram-подарки!'));
   } else if (navigator.share){
