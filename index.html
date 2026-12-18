@@ -1,265 +1,108 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Совместимость</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; touch-action: manipulation; }
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #2a2118; overflow: hidden; position: relative;
-      background: linear-gradient(160deg, #87CEEB 0%, #ffe8d6 55%, #FFB86C 100%); }
-    body.dark { background: linear-gradient(160deg, #1a1b2e 0%, #3a2f5c 55%, #6a1f5c 100%); }
-    .bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .heart { position: absolute; font-size: 24px; opacity: .35; animation: floatUp 10s linear infinite; }
-    @keyframes floatUp { to { transform: translateY(-115vh) scale(1.4) rotate(20deg); opacity: 0; } }
-    .glow { position: absolute; border-radius: 50%; filter: blur(50px); opacity: .3; pointer-events: none; }
-
-    .app { position: relative; z-index: 1; height: 100vh; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(255,230,210,.45) 0%, rgba(255,230,210,.1) 55%, rgba(255,220,195,.65) 100%); }
-    body.dark .app { background: linear-gradient(180deg, rgba(43,16,58,.55) 0%, rgba(43,16,58,.12) 55%, rgba(43,16,58,.75) 100%); }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px; z-index: 6; background: rgba(255,255,255,.25); }
-    .logo { font-weight: 800; font-size: 20px; letter-spacing: .5px; color: #5a3a1a; }
-    body.dark .logo { color: #ffe3a8; }
-    .logo span { background: linear-gradient(135deg,#FF8C00,#FF5C3C); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .hud { font-size: 14px; font-weight: 700; color: #8a5a2a; }
-    body.dark .hud { color: rgba(255,255,255,.8); }
-    .hud b { color: #e07a3c; }
-    header button { background: none; border: none; font-size: 18px; cursor: pointer; color: #5a3a1a; }
-    body.dark header button { color: #fff; }
-
-    nav.top { display: flex; gap: 6px; padding: 6px 14px 10px; border-bottom: 1px solid rgba(120,70,30,.15); z-index: 6; background: rgba(255,255,255,.25); }
-    body.dark nav.top { border-bottom-color: rgba(255,255,255,.1); background: rgba(43,16,58,.3); }
-    nav.top button { flex:1; padding: 9px 0; border:none; border-radius:10px; background: rgba(255,255,255,.5); color:#6b4a30; font-weight:700; cursor:pointer; font-size:13px; transition:.15s; }
-    body.dark nav.top button { background: rgba(255,255,255,.1); color: rgba(255,255,255,.8); }
-    nav.top button.active { background: linear-gradient(135deg,#FF8C00,#FF5C3C); color:#fff; }
-
-    main { flex: 1; position: relative; overflow: hidden; z-index: 2; }
-    .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; overflow-y: auto; }
-    .screen.active { display: flex; }
-
-    .match { font-size: 64px; font-weight: 900; letter-spacing: -2px; line-height: 1; color: #5a3a1a; }
-    body.dark .match { color: #fff; }
-    .match small { font-size: 18px; font-weight: 600; color: #8a5a2a; display: block; margin-top: 4px; }
-    body.dark .match small { color: rgba(255,255,255,.8); }
-    .with { font-size: 15px; font-weight: 600; color: #6b4a30; }
-    body.dark .with { color: rgba(255,255,255,.85); }
-    .coin { font-size: 40px; margin-top: 4px; }
-    .fact { margin-top: 6px; font-size: 15px; color: #5a3a1a; background: rgba(255,255,255,.55); border-radius: 14px; padding: 12px 16px; max-width: 320px; line-height: 1.45; font-weight: 600; }
-    body.dark .fact { background: rgba(255,255,255,.1); color: #ffe3a8; }
-    .fact .emo { font-size: 26px; display:block; margin-bottom:4px; }
-
-    button.big { width:100%; max-width:320px; padding: 15px; border:none; border-radius:16px; font-size:18px; font-weight:800; cursor:pointer; box-shadow:0 8px 22px rgba(255,140,0,.4); transition:.12s; margin-top:6px; }
-    button.big.play { background: linear-gradient(135deg,#FF8C00,#FF5C3C); color:#fff; }
-    button.big.ghost { background: rgba(255,255,255,.55); color:#6b4a30; box-shadow:none; }
-    body.dark button.big.ghost { background: rgba(255,255,255,.12); color:#fff; }
-    button.big:active { transform: scale(.96); }
-
-    .streak { font-size: 13px; font-weight: 600; color: #8a5a2a; margin-top: 4px; }
-    body.dark .streak { color: rgba(255,255,255,.7); }
-
-    .confetti { position:fixed; top:-20px; left:0; width:100%; height:100%; pointer-events:none; z-index:9; overflow:hidden; }
-
-    nav.bottom { position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:space-around; align-items:center; padding:8px 0 calc(8px + env(safe-area-inset-bottom)); background:rgba(255,240,220,.86); backdrop-filter:blur(10px); border-top:1px solid rgba(120,70,30,.2); z-index:6; }
-    body.dark nav.bottom { background:rgba(43,16,58,.84); border-top-color:rgba(255,255,255,.12); }
-    nav.bottom button { flex:0 0 auto; width:56px; height:42px; border:none; background:transparent; color:#b8845a; font-size:11px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:.15s; }
-    body.dark nav.bottom button { color:rgba(255,255,255,.6); }
-    nav.bottom button .ic { font-size:20px; line-height:1; }
-    nav.bottom button.active { color:#e86440; }
-    body.dark nav.bottom button.active { color:#ffd6c4; }
-
-    #settingsPanel { display:none; position:fixed; inset:0; z-index:30; background:rgba(26,27,46,.5); backdrop-filter:blur(4px); align-items:center; justify-content:center; flex-direction:column; gap:10px; padding:20px; }
-    #settingsPanel .card { background:rgba(255,255,255,.94); border-radius:18px; padding:18px 20px; width:100%; max-width:360px; color:#2a2118; }
-    #settingsPanel .card h3 { font-weight:800; font-size:17px; margin-bottom:12px; }
-    #settingsPanel label { display:block; font-size:13px; font-weight:600; margin:8px 0 4px; }
-    #settingsPanel select { width:100%; padding:8px; border-radius:9px; border:1px solid #d9b482; font-size:14px; background:#fff; color:#2a2118; }
-    #settingsPanel button.done { margin-top:14px; width:100%; padding:12px; border:none; border-radius:12px; background:linear-gradient(135deg,#FF8C00,#FF5C3C); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Перекрёсток</title>
+<style>
+  :root { --bg:#0e0e1a; --cell:#1c1c33; --live:#5b8cff; --accent:#ffd23f; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:#e8e8f0; font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
+  #wrap { max-width:520px; margin:0 auto; padding:16px 12px 40px; }
+  h1 { font-size:18px; font-weight:800; letter-spacing:.3px; margin-bottom:2px; }
+  #sub { font-size:13px; color:#9a9ab0; margin-bottom:14px; }
+  #sub b { color:var(--accent); font-weight:700; }
+  #grid { display:grid; gap:2px; aspect-ratio:1/1; background:var(--cell); border-radius:14px; overflow:hidden; }
+  .cell { background:#141426; border-radius:2px; }
+  .cell.live { background:var(--live); box-shadow:0 0 8px rgba(91,140,255,.55); }
+  .cell.crossing { background:var(--accent); box-shadow:0 0 10px rgba(255,210,63,.6); }   /* только после того, как заняты */
+  #hint { margin-top:12px; font-size:13px; color:#9a9ab0; text-align:center; }
+  #load { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:var(--bg); z-index:5; }
+</style>
 </head>
 <body>
-  <div class="bg" aria-hidden="true"></div>
+<div id="load"></div>
+<div id="wrap">
+  <h1>Перекрёсток</h1>
+  <div id="sub">Сегодня на квартале встал: <b id="who">никто</b></div>
+  <div id="grid"></div>
+  <div id="hint">Найди клетку дня среди тысячи. Кто первый — того имя увидит весь город</div>
+</div>
+<script>
+(function () {
+  const GRID = 32;
+  const elGrid = document.getElementById('grid');
+  const elWho  = document.getElementById('who');
+  const elLoad = document.getElementById('load');
+  let crossing = null;       // {x, y, name} — клетка дня, уже занятая
+  let myName = 'аноним';
 
-  <div class="app" id="app">
-    <header>
-      <div class="logo">💞 <span>Совместимость</span></div>
-      <div class="hud"><span>дни <b id="streak">0</b></span></div>
-      <button id="settingsBtn" title="Настройки">⚙️</button>
-    </header>
-    <nav class="top">
-      <button data-screen="home" class="active">💞 Мы</button>
-      <button data-screen="how">Как это</button>
-      <button data-screen="about">Ещё</button>
-    </nav>
+  // initData из Telegram — отдаём серверу целиком, как получили
+  const tg = window.Telegram?.WebApp;
+  const initData = tg ? tg.initData : '';
 
-    <main>
-      <section class="screen active" id="scr-home">
-        <div class="match"><small>совместимость с</small><span id="pct">73</span>%</div>
-        <div class="with" id="withLine">с @другом</div>
-        <div class="coin" id="coinEmoji">🪙</div>
-        <div class="fact" id="fact"><span class="emo" id="factEmo">💀</span><span id="factText">оба не спите в 2:13</span></div>
-        <button class="big play" id="dareBtn">Поспорить с другом</button>
-        <button class="big ghost" id="shareBtn">Поделиться числом</button>
-        <div class="streak" id="streakLine">🔥 3 дня подряд — число закрепилось</div>
-      </section>
+  async function whoami() {
+    try {
+      const r = await fetch('/auth', { method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body: new URLSearchParams({ init_data: initData, user: tg?.initDataUnsafe?.user?.first_name || 'аноним' }) });
+      if (r.ok) { const d = await r.json(); if (d.name) myName = d.name; }
+    } catch (e) { /* сервер недоступен — остаёмся «аноним», экран не ломаем */ }
+  }
 
-      <section class="screen" id="scr-how">
-        <div style="font-size:46px">🎯</div>
-        <div style="font-weight:800;font-size:19px;color:#5a3a1a;line-height:1.4">Как это работает</div>
-        <div style="color:#6b4a30;font-size:14px;max-width:300px;line-height:1.55">Открой — увидишь процент совместимости с другом. Число чуть меняется каждый день (от даты и времени захода). Заходи несколько дней подряд — число «закрепляется». А кнопка «Поспорить» кидает другу карточку с твоим числом — пусть побьёт.</div>
-        <div style="color:#8a5a2a;font-size:12px;margin-top:6px">Всё считается на телефоне, без регистрации. Сервер не нужен, пока не захочешь настоящий топ друзей.</div>
-      </section>
+  function draw() {
+    elGrid.innerHTML = '';
+    elGrid.style.gridTemplateColumns = `repeat(${GRID}, 1fr)`;
+    elWho.textContent = crossing ? crossing.name : 'никто';
+    for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) {
+      const c = document.createElement('div');
+      c.className = 'cell';
+      // клетка дня подсвечивается ТОЛЬКО когда занята. До этого — такая же, как все тысяча.
+      if (crossing && crossing.x === x && crossing.y === y) c.classList.add('crossing');
+      c.addEventListener('pointerdown', () => tap(x, y));   // pointerdown, не click — мгновенно
+      elGrid.appendChild(c);
+    }
+  }
 
-      <section class="screen" id="scr-about">
-        <div style="font-size:46px">🌞</div>
-        <div style="font-weight:800;font-size:19px;color:#5a3a1a">Тёплая совместимость</div>
-        <div style="color:#6b4a30;font-size:14px;max-width:300px;line-height:1.55">Маленький процент с другом — чтобы было что отправить и о чём поспорить. Не анкета, не игра, не тапалка. Один тап — и карточка в чате.</div>
-        <div style="color:#8a5a2a;font-size:12px;margin-top:6px">Витрина: считает на устройстве. Настоящий «топ друзей» и «кто прислал» — сервер, потом.</div>
-      </section>
-    </main>
+  async function tap(x, y) {
+    // сразу показываем, что тапнули — до ответа сервера, в тот же кадр
+    const idx = y * GRID + x;
+    const c = elGrid.children[idx];
+    if (!c || c.classList.contains('live') || c.classList.contains('crossing')) return;
+    c.classList.add('live');
+    try {
+      const r = await fetch('/tap', { method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body: new URLSearchParams({ x, y, init_data: initData, name: myName }) });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.ok) {                       // встал на перекрёсток — перерисовываем экран
+          crossing = { x, y, name: myName };
+          draw();
+        } else {
+          c.classList.remove('live');     // не та клетка — откат, подсветку дня не рисуем
+        }
+      } else c.classList.remove('live');
+    } catch (e) { c.classList.remove('live'); }
+  }
 
-    <nav class="bottom">
-      <button data-screen="home" class="active"><span class="ic">💞</span>Мы</button>
-      <button data-screen="how"><span class="ic">🎯</span>Как</button>
-      <button data-screen="about"><span class="ic">⚙️</span>Ещё</button>
-    </nav>
-  </div>
-
-  <div id="settingsPanel">
-    <div class="card"><h3>Настройки</h3>
-      <label>Фон</label><select id="setBg"><option value="light">Светлый (небо→персик)</option><option value="dark">Тёмный</option><option value="auto">Как в Telegram</option></select>
-      <button class="done" id="closeSettings">Готово</button>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      // ---- данные пользователя: из Telegram (внутри) / «гость» (в браузере). Без сервера.
-      var WebApp = window.Telegram && window.Telegram.WebApp;
-      if (WebApp) { WebApp.ready(); WebApp.expand(); }
-      var $ = function (id) { return document.getElementById(id); };
-
-      var me = null;
-      try { me = WebApp && WebApp.initDataUnsafe && WebApp.initDataUnsafe.user; } catch (e) {}
-      var myId = me && me.id ? me.id : 0;
-      var myName = (me && me.first_name) ? me.first_name : 'Гость';
-      var myUser = (me && me.username) ? '@' + me.username : 'без ника';
-
-      var friendId = 0, friendName = 'другом';
-      try { var q = new URLSearchParams(window.location.search); var sid = q.get('start'); if (sid) { friendId = parseInt(sid, 10) || 0; } } catch (e) {}
-      var withSelf = (friendId === 0 || friendId === myId);
-
-      var S = { streak:0, lastDay:'', locked:null, bg:'auto' };
-      try { var saved = JSON.parse(localStorage.getItem('matchy') || '{}'); for (var k in saved) S[k] = saved[k]; } catch (e) {}
-      function save() { try { localStorage.setItem('matchy', JSON.stringify(S)); } catch (e) {} }
-      function today() { var d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
-      var td = today();
-      if (S.lastDay === td) { /* streak не растёт */ }
-      else if (S.lastDay && (new Date(S.lastDay).getTime() + 86400000) > new Date(td).getTime()) { S.streak++; S.lastDay = td; save(); }
-      else { S.streak = 1; S.lastDay = td; save(); }
-
-      // детерминированный hash от пары id + день (дрейф) — «число живёт»
-      function hashPair(a, b, daySeed) {
-        var s = String(Math.min(a,b)) + ':' + String(Math.max(a,b)) + ':' + daySeed;
-        var h = 2166136261;
-        for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-        return (h % 10000) / 100;
-      }
-      var daySeed = Math.floor(Date.now() / 86400000);
-      var base = hashPair(myId || 1, friendId || 1, daySeed);
-      var pct = (S.locked !== null && S.streak >= 3) ? S.locked : Math.round(base * 100) / 100;
-      if (S.streak >= 3 && S.locked === null) { S.locked = pct; save(); }
-
-      var FACTS = [
-        { e:'💀', t:'оба не спите в 2:13' },
-        { e:'☕', t:'одинаково пьёте кофе — до дна' },
-        { e:'🎬', t:'один и тот же фильм пересматривали 3 раза' },
-        { e:'🐱', t:'у обоих в галерее 400 фото кота' },
-        { e:'🎵', t:'общий любимый смайлик — 💀' },
-        { e:'📅', t:'одни и те же выходные — «ничего не планировали»' },
-        { e:'🍕', t:'пицца с ананасами — и оба за' },
-        { e:'🕹️', t:'оба залипали в одну и ту же тапалку' },
-        { e:'🌙', t:'одинаково ненавидите будильник' },
-        { e:'🎨', t:'одна буква в имени — и та же' },
-        { e:'🚇', t:'оба опаздываете одинаково — на 7 минут' },
-        { e:'🔥', t:'оба отвечаете «ок» и пропадаете на час' }
-      ];
-
-      var DARK = false;
-      function applyTheme() { var autoDark = (WebApp && WebApp.colorScheme === 'dark') || (!WebApp && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); DARK = (S.bg === 'dark') || (S.bg === 'auto' && autoDark); document.body.classList.toggle('dark', DARK); }
-      if (WebApp) WebApp.onEvent && WebApp.onEvent('themeChanged', applyTheme);
-
-      // ---- всё, что трогает DOM и вешает обработчики — ТОЛЬКО тут, после объявления ВСЕХ функций
-      function renderFact() { var i = Math.abs(hashPair(myId||1, friendId||1, 99)) % FACTS.length; $('factText').textContent = FACTS[i].t; $('factEmo').textContent = FACTS[i].e; $('coinEmoji').textContent = ['🪶','💞','💀','🌟','🔥'][Math.abs(myId||1) % 5]; }
-
-      // обработчики — именованные (function declaration всплывает), bind найдёт их даже если часть кода выше упала
-      function onDare() {
-        var who = withSelf ? (myName === 'Гость' ? 'собой' : myName) : ('с ' + (friendId ? 'user' + friendId : 'другом'));
-        var text = 'Наша совместимость ' + pct + '% ' + who + ' — побей 💞\n' + (myId ? 't.me/cheddrxflip_bot?start=' + myId : 't.me/cheddrxflip_bot');
-        if (navigator.share) { navigator.share({ title: 'Совместимость ' + pct + '%', text: text }).catch(function(){}); }
-        else { var i = document.createElement('input'); i.value = text; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); alert('Скопировано — вставь в чат с другом 💞'); }
-        confetti();
-        if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.notificationOccurred('success');
-      }
-      function onShare() {
-        var text = 'У меня ' + pct + '% совместимости. А у тебя?\n' + (myId ? 't.me/cheddrxflip_bot?start=' + myId : '');
-        if (navigator.share) { navigator.share({ title: 'Моя совместимость — ' + pct + '%', text: text }).catch(function(){}); }
-        else { var i = document.createElement('input'); i.value = text; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); alert('Скопировано 💞'); }
-        if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.impactOccurred('light');
-      }
-      function openSettings() { $('setBg').value = S.bg; $('settingsPanel').style.display = 'flex'; }
-      function closeSettings() { S.bg = $('setBg').value; save(); applyTheme(); $('settingsPanel').style.display = 'none'; }
-
-      function switchScreen(name) {
-        var screens = { home:$('scr-home'), how:$('scr-how'), about:$('scr-about') };
-        for (var k in screens) screens[k].classList.remove('active');
-        screens[name].classList.add('active');
-        var topBtns = document.querySelectorAll('nav.top button'), botBtns = document.querySelectorAll('nav.bottom button');
-        topBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.screen===name); });
-        botBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.screen===name); });
-        if (WebApp && WebApp.HapticFeedback) WebApp.HapticFeedback.selectionChanged();
-      }
-
-      function confetti() {
-        if (!S.fx && !S.confetti) {}
-        var c = document.createElement('div'); c.className = 'confetti';
-        var cols = ['#FF8C00','#FFD700','#FF5C3C','#2ECC71','#FFD93D'];
-        for (var i = 0; i < 26; i++) { var d = document.createElement('span'); d.style.cssText = 'position:absolute;left:'+(Math.random()*100)+'%;top:10%;width:'+(6+Math.random()*7)+'px;height:'+(8+Math.random()*10)+'px;background:'+cols[i%cols.length]+';border-radius:'+(Math.random()>.5?'50%':'2px')+';opacity:.9;animation:confFall '+(1.4+Math.random()*1.6)+'s ease-out forwards;'; c.appendChild(d); }
-        document.body.appendChild(c); setTimeout(function(){ c.remove(); }, 3000);
-      }
-      var cfStyle = document.createElement('style'); cfStyle.textContent = '@keyframes confFall{0%{transform:translateY(-60vh) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}'; document.head.appendChild(cfStyle);
-
-      // привязка — в DOMContentLoaded + try, чтобы ни одна ошибка выше не убила кнопки
-      function bindAll() {
-        try {
-          var b1 = $('dareBtn'), b2 = $('shareBtn'), b3 = $('settingsBtn'), b4 = $('closeSettings');
-          if (b1) b1.addEventListener('click', onDare);
-          if (b2) b2.addEventListener('click', onShare);
-          if (b3) b3.addEventListener('click', openSettings);
-          if (b4) b4.addEventListener('click', closeSettings);
-          document.querySelectorAll('nav.top button, nav.bottom button').forEach(function(btn){
-            btn.addEventListener('click', function(){ switchScreen(btn.dataset.screen || btn.getAttribute('data-screen')); });
-          });
-        } catch (e) { console.error('bind:', e); }
-      }
-
-      // ---- старт: DOM готов, потом рендер + фон + привязка
-      function boot() {
-        try { applyTheme(); } catch (e) {}
-        try { $('pct').textContent = pct; } catch (e) {}
-        try { $('withLine').textContent = withSelf ? ('с ' + (myName === 'Гость' ? 'собой' : myName)) : ('с user' + friendId); } catch (e) {}
-        try { $('streak').textContent = S.streak; $('streakLine').textContent = S.streak >= 3 ? '🔥 ' + S.streak + ' дня подряд — число закрепилось' : ('🔥 заходи ' + Math.max(0, 3 - S.streak) + ' дня подряд — число закрепится'); } catch (e) {}
-        try { renderFact(); } catch (e) {}
-        try {
-          var bg = document.querySelector('.bg');
-          var HEARTS = ['💗','💛','💙','💚','✨','💞','🌟'];
-          for (var i = 0; i < 11; i++) { var h = document.createElement('div'); h.className = 'heart'; h.textContent = HEARTS[i % HEARTS.length]; h.style.left = (Math.random()*100)+'%'; h.style.top = (20+Math.random()*80)+'%'; h.style.fontSize = (14+Math.random()*24)+'px'; h.style.animationDelay = (Math.random()*10)+'s'; h.style.animationDuration = (9+Math.random()*6)+'s'; bg.appendChild(h); }
-          for (var j = 0; j < 3; j++) { var g = document.createElement('div'); g.className = 'glow'; g.style.width = (160+Math.random()*220)+'px'; g.style.height = g.style.width; g.style.left = (Math.random()*100)+'%'; g.style.top = (Math.random()*100)+'%'; g.style.background = j===0 ? '#ff8fb0' : (j===1 ? '#ffd68a' : '#ff9fb8'); g.style.animationDelay = (Math.random()*4)+'s'; bg.appendChild(g); }
-        } catch (e) {}
-        bindAll();
-      }
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-      else boot();
-    })();
-  </script>
+  (async function () {
+    await whoami();
+    try {
+      const d = await (await fetch('/grid')).json();
+      if (d.crossing) crossing = d.crossing;    // сервер отдаёт уже занятую клетку дня
+    } catch (e) { /* первый тап в городе — сетки ещё нет, это не ошибка */ }
+    draw();
+    elLoad.style.display = 'none';
+    // раз в 60с подтягиваем, не встал ли кто-то на перекрёсток — перерисовка только по факту
+    setInterval(async () => {
+      try {
+        const d = await (await fetch('/grid')).json();
+        if (d.crossing && (!crossing || d.crossing.name !== crossing.name)) { crossing = d.crossing; draw(); }
+      } catch (e) {}
+    }, 60000);
+  })();
+})();
+</script>
 </body>
 </html>
